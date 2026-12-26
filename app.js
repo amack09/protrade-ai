@@ -1,243 +1,131 @@
-// PROTRADE AI - ZERO ERROR ENGINE (app.js)
 const ADMIN_EMAIL = "amacksin09@gmail.com";
+const msgEl = document.getElementById('authMsg');
+if (msgEl) { msgEl.style.color = "#ffd54f"; msgEl.innerText = "Engine Ready! Connecting..."; }
 
-// Show instant status so we know app.js loaded
-const statusBox = document.getElementById('authMsg');
-if (statusBox) {
-  statusBox.style.color = "#ffd54f";
-  statusBox.innerText = "Engine Loaded! Connecting Firebase...";
+// Load Firebase Compat SDK (Zero Module/CORS Issues)
+function loadScript(src, cb) {
+  const s = document.createElement('script');
+  s.src = src;
+  s.onload = cb;
+  document.head.appendChild(s);
 }
 
-// 1. FIREBASE AUTH
-const H_PRE = "https:" + "//";
-const P_ID = "protradeai-5d1b3";
-const G_CDN = H_PRE + "www.gstatic." + "com/firebasejs/10.12.2/";
-const A_DOM = P_ID + ".firebaseapp." + "com";
-const S_BUC = P_ID + ".firebasestorage." + "app";
+const FB_BASE = "https:" + "//www.gstatic." + "com/firebasejs/10.12.2/";
+loadScript(FB_BASE + "firebase-app-compat.js", () => {
+  loadScript(FB_BASE + "firebase-auth-compat.js", () => {
+    const firebaseConfig = {
+      apiKey: "AIzaSyAT2I1Mn050_4JtDCVhoBxHLa-FHfs85B4",
+      authDomain: "protradeai-5d1b3." + "firebaseapp.com",
+      projectId: "protradeai-5d1b3",
+      storageBucket: "protradeai-5d1b3." + "firebasestorage.app",
+      messagingSenderId: "483271653594",
+      appId: "1:483271653594:web:9ebbf919123eef6b8de3"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    if (msgEl) { msgEl.style.color = "#00e676"; msgEl.innerText = "Connected! Register ya Login karein."; }
 
-const fbScript = document.createElement('script');
-fbScript.type = 'module';
-fbScript.textContent = `
-  import { initializeApp } from "${G_CDN}firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "${G_CDN}firebase-auth.js";
+    document.getElementById('btnRegister').onclick = () => {
+      const em = document.getElementById('authEmail').value.trim();
+      const pw = document.getElementById('authPass').value.trim();
+      if (!em || pw.length < 6) { msgEl.style.color = "#ff5252"; msgEl.innerText = "Valid Email aur 6+ digit Password daalein!"; return; }
+      msgEl.innerText = "Creating account...";
+      auth.createUserWithEmailAndPassword(em, pw).catch(e => { msgEl.style.color = "#ff5252"; msgEl.innerText = e.message; });
+    };
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyAT2I1Mn050_4JtDCVhoBxHLa-FHfs85B4",
-    authDomain: "${A_DOM}",
-    projectId: "${P_ID}",
-    storageBucket: "${S_BUC}",
-    messagingSenderId: "483271653594",
-    appId: "1:483271653594:web:9ebbf919123eef6b8de3"
-  };
+    document.getElementById('btnLogin').onclick = () => {
+      const em = document.getElementById('authEmail').value.trim();
+      const pw = document.getElementById('authPass').value.trim();
+      if (!em || !pw) { msgEl.style.color = "#ff5252"; msgEl.innerText = "Email aur Password daalein!"; return; }
+      msgEl.innerText = "Logging in...";
+      auth.signInWithEmailAndPassword(em, pw).catch(e => { msgEl.style.color = "#ff5252"; msgEl.innerText = e.message; });
+    };
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const msgEl = document.getElementById('authMsg');
-  if (msgEl) {
-    msgEl.style.color = "#00e676";
-    msgEl.innerText = "Connected! Register ya Login karein.";
-  }
+    const outBtn = document.getElementById('btnLogout');
+    if (outBtn) outBtn.onclick = () => auth.signOut();
 
-  document.getElementById('btnRegister').onclick = async () => {
-    const email = document.getElementById('authEmail').value.trim();
-    const pass = document.getElementById('authPass').value.trim();
-    if (!email || pass.length < 6) {
-      msgEl.style.color = "#ff5252";
-      msgEl.innerText = "Sahi Email aur 6+ akshar ka Password daalein!";
-      return;
-    }
-    msgEl.style.color = "#00e676";
-    msgEl.innerText = "Account ban raha hai...";
-    try {
-      await createUserWithEmailAndPassword(auth, email, pass);
-    } catch (e) {
-      msgEl.style.color = "#ff5252";
-      msgEl.innerText = "Error: " + e.message;
-    }
-  };
-
-  document.getElementById('btnLogin').onclick = async () => {
-    const email = document.getElementById('authEmail').value.trim();
-    const pass = document.getElementById('authPass').value.trim();
-    if (!email || !pass) {
-      msgEl.style.color = "#ff5252";
-      msgEl.innerText = "Email aur Password dono daalein!";
-      return;
-    }
-    msgEl.style.color = "#00e676";
-    msgEl.innerText = "Login ho raha hai...";
-    try {
-      await signInWithEmailAndPassword(auth, email, pass);
-    } catch (e) {
-      msgEl.style.color = "#ff5252";
-      msgEl.innerText = "Error: " + e.message;
-    }
-  };
-
-  const logoutBtn = document.getElementById('btnLogout');
-  if (logoutBtn) logoutBtn.onclick = () => signOut(auth);
-
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      document.getElementById('authScreen').style.display = 'none';
-      const email = user.email.toLowerCase();
-      window.IS_ADMIN = (email === "${ADMIN_EMAIL}".toLowerCase());
-      document.getElementById('userEmailTxt').innerText = email;
-      const profEmail = document.getElementById('profEmail');
-      if (profEmail) profEmail.innerText = email;
-
-      const badge = document.getElementById('roleBadge');
-      const vipBox = document.getElementById('vipStrategyBox');
-      const profRole = document.getElementById('profRole');
-
-      if (window.IS_ADMIN) {
-        badge.innerText = "VIP ADMIN";
-        badge.classList.add('badge-vip');
-        if (vipBox) vipBox.style.display = 'block';
-        if (profRole) profRole.innerText = "Lifetime VIP Admin (Strategy + Full Course)";
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        document.getElementById('authScreen').style.display = 'none';
+        const em = user.email.toLowerCase();
+        window.IS_ADMIN = (em === ADMIN_EMAIL.toLowerCase());
+        document.getElementById('userEmailTxt').innerText = em;
+        const pEm = document.getElementById('profEmail');
+        if (pEm) pEm.innerText = em;
+        const badge = document.getElementById('roleBadge');
+        const vipBox = document.getElementById('vipStrategyBox');
+        const pRole = document.getElementById('profRole');
+        if (window.IS_ADMIN) {
+          badge.innerText = "VIP ADMIN"; badge.classList.add('badge-vip');
+          if (vipBox) vipBox.style.display = 'block';
+          if (pRole) pRole.innerText = "Lifetime VIP Admin (Full Access)";
+        } else {
+          badge.innerText = "STUDENT"; badge.classList.remove('badge-vip');
+          if (vipBox) vipBox.remove();
+          if (pRole) pRole.innerText = "Free Student Plan";
+        }
+        renderCourse();
       } else {
-        badge.innerText = "STUDENT";
-        badge.classList.remove('badge-vip');
-        if (vipBox) vipBox.remove();
-        if (profRole) profRole.innerText = "Free Student Plan";
+        document.getElementById('authScreen').style.display = 'flex';
       }
-      if (window.renderCourseAndQuiz) window.renderCourseAndQuiz();
-    } else {
-      document.getElementById('authScreen').style.display = 'flex';
-    }
+    });
   });
-`;
-document.body.appendChild(fbScript);
+});
 
-// 2. COURSE & QUIZ DATA
+// Course & Quiz
 const COURSES = new Array(
-  {
-    id: 1, free: true,
-    title: "Chapter 1: Candlestick Psychology (Green vs Red)",
-    desc: "Har candle 4 baatein batati hai: Open, High, Low, Close. Jab neeche ki wick lambi hoti hai (Hammer), toh iska matlab buyers ne price ko upar dhakela hai.",
-    q: "Support par lambi neeche wali wick (Hammer) banne par agla move kya ho sakta hai?",
-    opts: new Array("UP (Buyers Strong Hain)", "DOWN (Sellers Strong Hain)", "Market Band Hoga"),
-    ans: 0
-  },
-  {
-    id: 2, free: true,
-    title: "Chapter 2: Pro Trader Mindset & 2% Risk Rule",
-    desc: "90% log loss recover karne ke liye bada amount lagate hain (Revenge Trading). Pro Trader ek trade me capital ka sirf 2% lagata hai aur 3 loss ke baad ruk jata hai.",
-    q: "₹10,000 ke account par Pro Discipline Rule ke hisab se max trade kitna hona chahiye?",
-    opts: new Array("₹2,000 (20%)", "₹200 (2%)", "₹5,000 (50%)"),
-    ans: 1
-  },
-  {
-    id: 3, free: false,
-    title: "Chapter 3: Support, Resistance & Breakout Trap",
-    desc: "Jahan se price baar-baar upar mudta hai wo Support hai, aur jahan se neeche girta hai wo Resistance. Fake breakout se bachne ke liye candle close hone dein.",
-    q: "Resistance line par price pahunchne par aksar kya hota hai?",
-    opts: new Array("Price wahan se neeche reject ho sakta hai", "Price hamesha double ho jata hai", "Kuch nahi hota"),
-    ans: 0
-  },
-  {
-    id: 4, free: false,
-    title: "Chapter 4: 3-Confirmation Confluence Strategy",
-    desc: "Kabhi ek indicator par trade na lein. Jab EMA Trend + RSI Momentum + Candle Direction teeno match karein, tabhi high-accuracy trade banta hai.",
-    q: "High-accuracy trade ke liye kitne confirmations milana best hota hai?",
-    opts: new Array("Sirf 1", "Kam se kam 3 (Trend + Momentum + Candle)", "Bina dekhe tukka"),
-    ans: 1
-  }
+  { id: 1, free: true, title: "Ch 1: Candlestick Psychology", desc: "Hammer candle support par buyers ki taqat dikhati hai aur Shooting Star resistance par sellers ki.", q: "Support par Hammer banne par agla move kya hota hai?", opts: new Array("UP (Buyers Strong)", "DOWN (Sellers Strong)"), ans: 0 },
+  { id: 2, free: true, title: "Ch 2: Pro Mindset & 2% Risk Rule", desc: "Ek trade me capital ka sirf 2% lagayein aur lagatar 3 loss ke baad trading rok dein.", q: "₹10,000 par max safe trade kitna hai?", opts: new Array("₹2,000", "₹200 (2%)"), ans: 1 },
+  { id: 3, free: false, title: "Ch 3: Support & Resistance Breakout", desc: "Level tutne ke baad candle close hone ka wait karein taaki fake breakout se bachein.", q: "Resistance par price aksar kya karta hai?", opts: new Array("Reject hokar neeche aata hai", "Double ho jata hai"), ans: 0 },
+  { id: 4, free: false, title: "Ch 4: 3-Confirmation VIP Strategy", desc: "EMA Trend + RSI Momentum + Candle Direction teeno milne par hi trade lein.", q: "Best trade ke liye kitne confirmation chahiye?", opts: new Array("1", "3 Confirmations"), ans: 1 }
 );
+let doneCh = JSON.parse(localStorage.getItem('pt_done') || '[]');
+let isSub = localStorage.getItem('pt_sub') === 'true';
 
-let completedChapters = JSON.parse(localStorage.getItem('pt_done') || '[]');
-let isSubscribed = localStorage.getItem('pt_sub') === 'true';
-
-window.renderCourseAndQuiz = function() {
+function renderCourse() {
   const cBox = document.getElementById('courseContainer');
   const qBox = document.getElementById('quizContainer');
   if (!cBox || !qBox) return;
-  cBox.innerHTML = '';
-  qBox.innerHTML = '';
-  const hasFull = window.IS_ADMIN || isSubscribed;
-
+  cBox.innerHTML = ''; qBox.innerHTML = '';
+  const full = window.IS_ADMIN || isSub;
   COURSES.forEach(ch => {
-    const isDone = completedChapters.includes(ch.id);
-    const card = document.createElement('div');
-    card.className = (ch.free || hasFull) ? 'course-card' : 'locked-box';
-
-    const h3 = document.createElement('h3');
-    h3.innerText = (ch.free || hasFull) ? ch.title : ('LOCKED: ' + ch.title);
-    card.appendChild(h3);
-
+    const done = doneCh.includes(ch.id);
+    const d = document.createElement('div');
+    d.className = (ch.free || full) ? 'course-card' : 'locked-box';
+    const h = document.createElement('h3');
+    h.innerText = (ch.free || full) ? ch.title : ('LOCKED: ' + ch.title);
     const p = document.createElement('p');
-    p.innerText = (ch.free || hasFull) ? ch.desc : 'Advance Strategies unlock karne ke liye Pro Membership lein.';
-    card.appendChild(p);
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    if (ch.free || hasFull) {
-      btn.className = isDone ? 'done-btn completed' : 'done-btn';
-      btn.innerText = isDone ? 'Completed (Practice Unlocked)' : 'Mark as Complete';
-      btn.onclick = () => {
-        if (!completedChapters.includes(ch.id)) {
-          completedChapters.push(ch.id);
-          localStorage.setItem('pt_done', JSON.stringify(completedChapters));
-          alert("Chapter Complete! Ab Practice tab me jakar test dein.");
-          window.renderCourseAndQuiz();
-        }
-      };
+    p.innerText = (ch.free || full) ? ch.desc : 'Pro Membership se unlock karein.';
+    const b = document.createElement('button');
+    b.type = 'button';
+    if (ch.free || full) {
+      b.className = done ? 'done-btn completed' : 'done-btn';
+      b.innerText = done ? 'Completed' : 'Mark Complete';
+      b.onclick = () => { if (!doneCh.includes(ch.id)) { doneCh.push(ch.id); localStorage.setItem('pt_done', JSON.stringify(doneCh)); renderCourse(); } };
     } else {
-      btn.className = 'sub-btn';
-      btn.innerText = 'Unlock Pro Course (₹499/Month)';
-      btn.onclick = () => {
-        if (confirm("Pro Membership (₹499/mo)\n\nDemo Mode: Abhi unlock karein?")) {
-          isSubscribed = true;
-          localStorage.setItem('pt_sub', 'true');
-          window.renderCourseAndQuiz();
-        }
-      };
+      b.className = 'sub-btn'; b.innerText = 'Unlock Pro (₹499/mo)';
+      b.onclick = () => { if (confirm('Unlock Pro Course?')) { isSub = true; localStorage.setItem('pt_sub', 'true'); renderCourse(); } };
     }
-    card.appendChild(btn);
-    cBox.appendChild(card);
+    d.appendChild(h); d.appendChild(p); d.appendChild(b); cBox.appendChild(d);
 
-    if (isDone) {
-      const qCard = document.createElement('div');
-      qCard.className = 'course-card';
-      const qTitle = document.createElement('h3');
-      qTitle.innerText = 'Revision: ' + ch.title;
-      qCard.appendChild(qTitle);
-
-      const qText = document.createElement('p');
-      qText.innerText = 'Sawal: ' + ch.q;
-      qCard.appendChild(qText);
-
-      ch.opts.forEach((optText, idx) => {
-        const oBtn = document.createElement('button');
-        oBtn.type = 'button';
-        oBtn.className = 'quiz-opt';
-        oBtn.innerText = optText;
-        oBtn.onclick = () => {
-          if (idx === ch.ans) {
-            oBtn.style.background = '#00b050';
-            alert("Bilkul Sahi Jawab!");
-          } else {
-            oBtn.style.background = '#ff3b30';
-            alert("Galat Jawab! Dobara padhein.");
-          }
-        };
-        qCard.appendChild(oBtn);
+    if (done) {
+      const qd = document.createElement('div'); qd.className = 'course-card';
+      const qh = document.createElement('h3'); qh.innerText = 'Test: ' + ch.title;
+      const qp = document.createElement('p'); qp.innerText = ch.q;
+      qd.appendChild(qh); qd.appendChild(qp);
+      ch.opts.forEach((op, idx) => {
+        const ob = document.createElement('button'); ob.type = 'button'; ob.className = 'quiz-opt'; ob.innerText = op;
+        ob.onclick = () => { ob.style.background = (idx === ch.ans) ? '#00b050' : '#ff3b30'; };
+        qd.appendChild(ob);
       });
-      qBox.appendChild(qCard);
+      qBox.appendChild(qd);
     }
   });
+  const prEl = document.getElementById('profProg');
+  if (prEl) prEl.innerText = doneCh.length + ' / ' + COURSES.length + ' Chapters';
+}
 
-  if (completedChapters.length === 0) {
-    const emptyMsg = document.createElement('div');
-    emptyMsg.className = 'course-card';
-    emptyMsg.innerText = 'Pehle Hindi Course tab me jakar Chapter 1 complete karein!';
-    qBox.appendChild(emptyMsg);
-  }
-  const progEl = document.getElementById('profProg');
-  if (progEl) progEl.innerText = completedChapters.length + ' / ' + COURSES.length + ' Chapters';
-};
-
-// 3. BOTTOM NAVIGATION
+// Tabs
 document.querySelectorAll('.nav-item').forEach(btn => {
   btn.onclick = function() {
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
@@ -247,11 +135,53 @@ document.querySelectorAll('.nav-item').forEach(btn => {
   };
 });
 
-// 4. LIVE QUOTEX ENGINE
-let bal = 10000, showInd = true, tf = 5, secLeft = 5;
+// Live Chart & Trading Engine
+let bal = 10000, showInd = true, tf = 5, secLeft = 5, losses = 0, lockUntil = 0;
 let candles = new Array(), activeTrades = new Array(), pendingOrders = new Array();
-let losses = 0, lockUntil = 0, pair = 'EURUSD', dec = 5, payRate = 0.88, liveWs = null;
+let pair = 'EURUSD', dec = 5, payRate = 0.88;
 
 function initCandles(base) {
-  candles = new Array();
-  
+  candles = new Array(); let p = base, step = p * 0.00035;
+  for (let i = 0; i < 40; i++) {
+    let o = p, c = o + (Math.random() - 0.49) * step;
+    candles.push({ o: o, h: Math.max(o, c) + Math.random() * step * 0.5, l: Math.min(o, c) - Math.random() * step * 0.5, c: c });
+    p = c;
+  }
+  secLeft = tf;
+}
+initCandles(1.08450);
+
+document.getElementById('pairSel').onchange = function() {
+  const opt = this.options.item(this.selectedIndex);
+  pair = this.value; dec = parseInt(opt.getAttribute('data-dec'));
+  const pay = parseInt(opt.getAttribute('data-pay')); payRate = pay / 100;
+  document.getElementById('payUp').innerText = 'Payout +' + pay + '%';
+  document.getElementById('payDn').innerText = 'Payout +' + pay + '%';
+  initCandles(parseFloat(opt.getAttribute('data-base')));
+};
+document.getElementById('indToggle').onclick = function() { showInd = !showInd; this.innerText = showInd ? 'Indicators: ON' : 'Indicators: OFF'; };
+document.querySelectorAll('.tf-btn').forEach(b => {
+  b.onclick = function() {
+    document.querySelectorAll('.tf-btn').forEach(x => x.classList.remove('active'));
+    this.classList.add('active'); tf = parseInt(this.getAttribute('data-sec')); secLeft = tf;
+  };
+});
+const rstBtn = document.getElementById('btnResetDemo');
+if (rstBtn) rstBtn.onclick = () => { bal = 10000; losses = 0; lockUntil = 0; document.getElementById('balTxt').innerText = '₹10000.00'; alert('Balance Reset!'); };
+
+function placeOrder(dir) {
+  if (Date.now() < lockUntil) { alert('DISCIPLINE LOCK: 3 Loss ke baad 2 min rest!'); return; }
+  const amt = parseFloat(document.getElementById('amtInp').value);
+  const dur = parseInt(document.getElementById('durSel').value);
+  const pend = parseFloat(document.getElementById('pendInp').value);
+  const maxSafe = Math.max(10, Math.floor(bal * 0.02));
+  if (isNaN(amt) || amt <= 0 || amt > bal) { alert('Sahi amount daalein!'); return; }
+  if (amt > maxSafe && !confirm('Max 2% safe trade = ₹' + maxSafe + '. Continue?')) return;
+  bal -= amt;
+  document.getElementById('balTxt').innerText = '₹' + bal.toFixed(2);
+  document.getElementById('riskRuleTxt').innerText = 'Max 2%: ₹' + Math.max(10, Math.floor(bal * 0.02));
+  if (!isNaN(pend) && pend > 0) {
+    pendingOrders.push({ pair: pair, dir: dir, amt: amt, target: pend, dur: dur });
+    document.getElementById('pendInp').value = '';
+  } else {
+    
