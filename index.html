@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ProTrade AI - Quotex Pro & Hindi Academy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+  body { background: #0b0e14; color: #fff; padding-bottom: 70px; overflow-x: hidden; }
+
+  /* AUTH SCREEN */
+  #authScreen {
+    position: fixed; inset: 0; background: radial-gradient(circle at top, #1b2436, #0b0e14);
+    display: flex; justify-content: center; align-items: center; z-index: 9999; padding: 20px;
+  }
+  .auth-box {
+    background: #131722; border: 1px solid #2a2e39; border-radius: 16px;
+    padding: 26px 20px; width: 100%; max-width: 370px; text-align: center;
+  }
+  .auth-box h1 { color: #00e676; font-size: 26px; margin-bottom: 4px; }
+  .auth-box p { color: #848e9c; font-size: 12px; margin-bottom: 18px; }
+  .inp {
+    width: 100%; padding: 12px; margin-bottom: 11px; border-radius: 8px;
+    border: 1px solid #2a2e39; background: #1e222d; color: #fff; font-size: 14px;
+  }
+  .btn-primary {
+    width: 100%; padding: 13px; border: none; border-radius: 8px;
+    background: linear-gradient(90deg, #00c853, #00e676); color: #000;
+    font-weight: 800; font-size: 15px; cursor: pointer; margin-bottom: 8px;
+  }
+  .btn-sec {
+    width: 100%; padding: 11px; border: 1px solid #2962ff; border-radius: 8px;
+    background: transparent; color: #2962ff; font-weight: bold; font-size: 14px; cursor: pointer;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #131722; padding: 8px 12px; border-bottom: 1px solid #2a2e39;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .brand { font-weight: 800; font-size: 16px; color: #00e676; }
+  .badge-role { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #2962ff; color: #fff; font-weight: bold; }
+  .badge-vip { background: #ffd54f; color: #000; }
+  .clock-box {
+    background: #1e222d; padding: 4px 8px; border-radius: 6px;
+    font-family: monospace; font-size: 11px; color: #00e676; border: 1px solid #2a2e39;
+  }
+  .wallet {
+    background: #1e222d; padding: 4px 10px; border-radius: 8px;
+    border: 1px solid #2a2e39; text-align: right;
+  }
+  .wallet small { display: block; font-size: 9px; color: #00e676; font-weight: bold; }
+  .wallet span { font-size: 14px; font-weight: 800; }
+
+  /* TABS */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* TERMINAL UI */
+  .toolbar {
+    display: flex; gap: 6px; padding: 7px 10px; background: #131722;
+    border-bottom: 1px solid #2a2e39; align-items: center;
+  }
+  select, .toggle-btn {
+    background: #1e222d; color: #fff; border: 1px solid #363c4e;
+    padding: 7px 8px; border-radius: 6px; font-size: 12px; font-weight: bold;
+  }
+  .toggle-btn { cursor: pointer; color: #00e676; border-color: #00e676; }
+  .toggle-btn.off { color: #848e9c; border-color: #363c4e; }
+
+  .tf-bar {
+    display: flex; gap: 5px; padding: 6px 10px; background: #0f131a;
+    border-bottom: 1px solid #2a2e39; overflow-x: auto;
+  }
+  .tf-btn {
+    background: #1e222d; color: #848e9c; border: none; padding: 5px 10px;
+    border-radius: 5px; font-size: 11px; font-weight: bold; cursor: pointer;
+  }
+  .tf-btn.active { background: #2962ff; color: #fff; }
+
+  .chart-box { position: relative; width: 100%; height: 370px; background: #0b0e14; border-bottom: 1px solid #2a2e39; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .chart-hud { position: absolute; top: 8px; left: 8px; display: flex; gap: 5px; pointer-events: none; flex-wrap: wrap; max-width: 82%; }
+  .hud-pill { background: rgba(19, 23, 34, 0.9); border: 1px solid #2a2e39; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+
+  /* VIP SECRET STRATEGY BOX (ONLY ADMIN) */
+  #vipStrategyBox {
+    display: none; margin: 8px 10px; background: linear-gradient(135deg, #16222a, #1a2922);
+    border: 1px solid #00e676; border-radius: 10px; padding: 10px;
+  }
+  .vip-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; color: #00e676; margin-bottom: 5px; }
+  .vip-sig { font-size: 16px; font-weight: 800; padding: 6px; background: #0b0e14; border-radius: 6px; text-align: center; }
+
+  .panel { margin: 8px 10px; background: #131722; border: 1px solid #2a2e39; border-radius: 10px; padding: 10px; }
+  .panel-title { font-size: 12px; color: #848e9c; font-weight: bold; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .inputs { display: flex; gap: 8px; margin-bottom: 8px; }
+  .inp-grp { flex: 1; background: #1e222d; padding: 7px 10px; border-radius: 8px; border: 1px solid #2a2e39; }
+  .inp-grp label { display: block; font-size: 10px; color: #848e9c; margin-bottom: 2px; }
+  .inp-grp input, .inp-grp select { width: 100%; background: transparent; border: none; color: #fff; font-size: 14px; font-weight: bold; outline: none; }
+  .btns { display: flex; gap: 10px; }
+  .t-btn { flex: 1; padding: 14px; border: none; border-radius: 10px; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+  .up { background: #00b050; }
+  .down { background: #ff3b30; }
+  .t-btn small { font-size: 10px; font-weight: normal; }
+
+  .trade-card, .hist-item { display: flex; justify-content: space-between; align-items: center; background: #1e222d; padding: 8px 10px; border-radius: 8px; margin-bottom: 5px; font-size: 12px; }
+  .pnl-pos { color: #00e676; font-weight: 800; }
+  .pnl-neg { color: #ff5252; font-weight: 800; }
+
+  /* COURSE & QUIZ UI */
+  .course-card { background: #131722; border: 1px solid #2a2e39; border-radius: 12px; padding: 14px; margin: 10px; }
+  .course-card h3 { color: #00e676; font-size: 16px; margin-bottom: 6px; }
+  .course-card p { color: #d1d4dc; font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
+  .svg-box { background: #0b0e14; border: 1px solid #2a2e39; border-radius: 8px; padding: 10px; text-align: center; margin-bottom: 10px; }
+  .done-btn { background: #2962ff; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .done-btn.completed { background: #00c853; color: #000; }
+  .locked-box { background: #1e222d; border: 1px dashed #ffd54f; padding: 16px; border-radius: 10px; text-align: center; margin: 10px; }
+  .sub-btn { background: linear-gradient(90deg, #ffd54f, #ffb300); color: #000; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 800; font-size: 13px; margin-top: 8px; cursor: pointer; }
+
+  .quiz-opt { display: block; width: 100%; text-align: left; background: #1e222d; color: #fff; border: 1px solid #363c4e; padding: 10px; border-radius: 8px; margin-bottom: 6px; font-size: 13px; cursor: pointer; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #131722;
+    border-top: 1px solid #2a2e39; display: flex; justify-content: space-around; padding: 8px 0; z-index: 500;
+  }
+  .nav-item { background: none; border: none; color: #848e9c; font-size: 11px; font-weight: bold; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+  .nav-item.active { color: #00e676; }
+  .nav-item span { font-size: 18px; }
+</style>
+</head>
+<body>
+
+<!-- FIREBASE EMAIL LOGIN / REGISTER SCREEN -->
+<div id="authScreen">
+  <div class="auth-box">
+    <h1>ProTrade AI ⚡</h1>
+    <p>Sirf Registered Email Users Ke Liye</p>
+    <input type="email" id="authEmail" class="inp" placeholder="Apni Email ID daalein">
+    <input type="password" id="authPass" class="inp" placeholder="Password (Kam se kam 6 akshar)">
+    <button type="button" class="btn-primary" id="btnLogin">LOGIN KAREIN</button>
+    <button type="button" class="btn-sec" id="btnRegister">NAYA ACCOUNT REGISTER KAREIN</button>
+    <div id="authMsg" style="color:#ff5252;font-size:12px;margin-top:8px;"></div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="brand">ProTrade AI <span id="roleBadge" class="badge-role">STUDENT</span></div>
+    <div id="userEmailTxt" style="font-size:10px;color:#848e9c;">Loading...</div>
+  </div>
+  <div class="clock-box" id="digitalClock">00:00:00</div>
+  <div class="wallet">
+    <small>DEMO WALLET</small>
+    <span id="balTxt">₹10000.00</span>
+  </div>
+</div>
+
+<!-- TAB 1: QUOTEX LIVE TERMINAL -->
+<div id="tabTerminal" class="section active">
+  <div class="toolbar">
+    <select id="pairSel" style="flex:1;">
+      <option value="EURUSD" data-base="1.08450" data-dec="5" data-pay="88">EUR/USD (Live) • 88%</option>
+      <option value="GBPUSD" data-base="1.26320" data-dec="5" data-pay="85">GBP/USD (Live) • 85%</option>
+      <option value="USDJPY" data-base="154.420" data-dec="3" data-pay="86">USD/JPY (Live) • 86%</option>
+      <option value="BTCUSDT" data-base="94500.00" data-dec="2" data-pay="90">BTC/USD (Real Crypto) • 90%</option>
+      <option value="ETHUSDT" data-base="3320.00" data-dec="2" data-pay="87">ETH/USD (Real Crypto) • 87%</option>
+      <option value="XAUUSD" data-base="2645.50" data-dec="2" data-pay="89">GOLD XAU/USD • 89%</option>
+    </select>
+    <button type="button" id="indToggle" class="toggle-btn">👁️ Indicators: ON</button>
+  </div>
+
+  <div class="tf-bar" id="tfBar">
+    <button type="button" class="tf-btn active" data-sec="5">5s</button>
+    <button type="button" class="tf-btn" data-sec="15">15s</button>
+    <button type="button" class="tf-btn" data-sec="30">30s</button>
+    <button type="button" class="tf-btn" data-sec="60">1m</button>
+    <button type="button" class="tf-btn" data-sec="120">2m</button>
+    <button type="button" class="tf-btn" data-sec="300">5m</button>
+    <button type="button" class="tf-btn" data-sec="900">15m</button>
+  </div>
+
+  <div class="chart-box">
+    <canvas id="chartCanvas"></canvas>
+    <div class="chart-hud">
+    ```html
+<script src="app.js"></script>
+</body>
+</html>
