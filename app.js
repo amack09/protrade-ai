@@ -1,147 +1,14 @@
-// PROTRADE AI - 100% FIXED & TESTED ENGINE (app.js)
+// PROTRADE AI - ZERO ERROR ENGINE (app.js)
 const ADMIN_EMAIL = "amacksin09@gmail.com";
 
-document.body.innerHTML = `
-<div id="authScreen">
-  <div class="auth-box">
-    <h1>ProTrade AI ⚡</h1>
-    <p>Sirf Registered Email Users Ke Liye</p>
-    <input type="email" id="authEmail" class="inp" placeholder="Apni Email ID daalein">
-    <input type="password" id="authPass" class="inp" placeholder="Password (Kam se kam 6 akshar)">
-    <button type="button" class="btn-primary" id="btnLogin">LOGIN KAREIN</button>
-    <button type="button" class="btn-sec" id="btnRegister">NAYA ACCOUNT REGISTER KAREIN</button>
-    <div id="authMsg" style="color:#ffd54f;font-size:12px;margin-top:8px;">System Ready...</div>
-  </div>
-</div>
+// Show instant status so we know app.js loaded
+const statusBox = document.getElementById('authMsg');
+if (statusBox) {
+  statusBox.style.color = "#ffd54f";
+  statusBox.innerText = "Engine Loaded! Connecting Firebase...";
+}
 
-<div class="header">
-  <div>
-    <div class="brand">ProTrade AI <span id="roleBadge" class="badge-role">STUDENT</span></div>
-    <div id="userEmailTxt" style="font-size:10px;color:#848e9c;">Loading...</div>
-  </div>
-  <div class="clock-box" id="digitalClock">00:00:00</div>
-  <div class="wallet">
-    <small>DEMO WALLET</small>
-    <span id="balTxt">₹10000.00</span>
-  </div>
-</div>
-
-<div id="tabTerminal" class="section active">
-  <div class="toolbar">
-    <select id="pairSel" style="flex:1;">
-      <option value="EURUSD" data-base="1.08450" data-dec="5" data-pay="88">EUR/USD (Live) • 88%</option>
-      <option value="GBPUSD" data-base="1.26320" data-dec="5" data-pay="85">GBP/USD (Live) • 85%</option>
-      <option value="USDJPY" data-base="154.420" data-dec="3" data-pay="86">USD/JPY (Live) • 86%</option>
-      <option value="BTCUSDT" data-base="94500.00" data-dec="2" data-pay="90">BTC/USD (Real Crypto) • 90%</option>
-      <option value="ETHUSDT" data-base="3320.00" data-dec="2" data-pay="87">ETH/USD (Real Crypto) • 87%</option>
-      <option value="XAUUSD" data-base="2645.50" data-dec="2" data-pay="89">GOLD XAU/USD • 89%</option>
-    </select>
-    <button type="button" id="indToggle" class="toggle-btn">👁️ Indicators: ON</button>
-  </div>
-
-  <div class="tf-bar" id="tfBar">
-    <button type="button" class="tf-btn active" data-sec="5">5s</button>
-    <button type="button" class="tf-btn" data-sec="15">15s</button>
-    <button type="button" class="tf-btn" data-sec="30">30s</button>
-    <button type="button" class="tf-btn" data-sec="60">1m</button>
-    <button type="button" class="tf-btn" data-sec="120">2m</button>
-    <button type="button" class="tf-btn" data-sec="300">5m</button>
-    <button type="button" class="tf-btn" data-sec="900">15m</button>
-  </div>
-
-  <div class="chart-box">
-    <canvas id="chartCanvas"></canvas>
-    <div class="chart-hud">
-      <div class="hud-pill" id="candleTimer">Next Candle: 5s</div>
-      <div class="hud-pill" id="rsiHud">RSI: 50</div>
-    </div>
-  </div>
-
-  <div id="vipStrategyBox">
-    <div class="vip-head">
-      <span>👑 ADMIN VIP 3-CONFIRMATION ENGINE</span>
-      <span>EMA + RSI + Candle Filter</span>
-    </div>
-    <div class="vip-sig" id="vipSignalTxt">ANALYZING MARKET STRUCTURE...</div>
-  </div>
-
-  <div class="panel">
-    <div class="panel-title">
-      <span>⚡ Active & Pending Trades (Live P&L)</span>
-      <span id="riskRuleTxt" style="color:#00e676;">Max 2%: ₹200</span>
-    </div>
-    <div id="activeList"><div style="font-size:11px;color:#848e9c;">Koi active ya pending trade nahi hai.</div></div>
-  </div>
-
-  <div class="panel">
-    <div class="inputs">
-      <div class="inp-grp">
-        <label>Investment (₹)</label>
-        <input type="number" id="amtInp" value="100" min="10">
-      </div>
-      <div class="inp-grp">
-        <label>Trade Time</label>
-        <select id="durSel">
-          <option value="10">10 Seconds</option>
-          <option value="30">30 Seconds</option>
-          <option value="60" selected>1 Minute</option>
-          <option value="120">2 Minutes</option>
-          <option value="300">5 Minutes</option>
-        </select>
-      </div>
-      <div class="inp-grp">
-        <label>Pending Price</label>
-        <input type="number" id="pendInp" step="any" placeholder="Instant">
-      </div>
-    </div>
-    <div class="btns">
-      <button type="button" class="t-btn up" id="btnBuy">BUY / UP ▲ <small id="payUp">Payout +88%</small></button>
-      <button type="button" class="t-btn down" id="btnSell">SELL / DOWN ▼ <small id="payDn">Payout +88%</small></button>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div class="panel-title"><span>📜 Completed Trades Result</span></div>
-    <div id="histList"><div style="font-size:11px;color:#848e9c;">Abhi tak koi trade close nahi hui hai.</div></div>
-  </div>
-</div>
-
-<div id="tabCourse" class="section">
-  <div class="course-card">
-    <h3>📚 Zero to Pro Hindi Trading Academy</h3>
-    <p>Har chapter padhein aur <b>Mark Complete</b> dabayein. Jo chapter aap complete karenge, <b>Practice Tab</b> me automatically usi ka test khulega!</p>
-  </div>
-  <div id="courseContainer"></div>
-</div>
-
-<div id="tabPractice" class="section">
-  <div class="course-card">
-    <h3>🎯 Smart Course-Connected Revision</h3>
-    <p>Aapke complete kiye gaye chapters ke hisab se live chart questions:</p>
-  </div>
-  <div id="quizContainer"></div>
-</div>
-
-<div id="tabProfile" class="section">
-  <div class="course-card">
-    <h3>👤 Trader Profile & Subscription</h3>
-    <p>Email: <b id="profEmail">-</b></p>
-    <p>Account Status: <b id="profRole">-</b></p>
-    <p>Course Progress: <b id="profProg">0 / 4 Chapters</b></p>
-    <button type="button" class="done-btn" style="width:100%;margin-bottom:10px;padding:12px;" id="resetBalBtn">🔄 Demo Balance Reset (₹10,000)</button>
-    <button type="button" class="t-btn down" style="width:100%;padding:12px;font-size:14px;" id="logoutBtn">🚪 LOGOUT</button>
-  </div>
-</div>
-
-<div class="bottom-nav">
-  <button type="button" class="nav-item active" data-tab="tabTerminal"><span>📈</span>Terminal</button>
-  <button type="button" class="nav-item" data-tab="tabCourse"><span>📚</span>Course</button>
-  <button type="button" class="nav-item" data-tab="tabPractice"><span>🎯</span>Practice</button>
-  <button type="button" class="nav-item" data-tab="tabProfile"><span>👤</span>Profile</button>
-</div>
-`;
-
-// SAFE CDN BUILDER (ZERO DOUBLE HTTPS)
+// 1. FIREBASE AUTH
 const H_PRE = "https:" + "//";
 const P_ID = "protradeai-5d1b3";
 const G_CDN = H_PRE + "www.gstatic." + "com/firebasejs/10.12.2/";
@@ -165,35 +32,50 @@ fbScript.textContent = `
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-
   const msgEl = document.getElementById('authMsg');
-  msgEl.innerText = "Firebase Connected! Register ya Login karein.";
+  if (msgEl) {
+    msgEl.style.color = "#00e676";
+    msgEl.innerText = "Connected! Register ya Login karein.";
+  }
 
   document.getElementById('btnRegister').onclick = async () => {
     const email = document.getElementById('authEmail').value.trim();
     const pass = document.getElementById('authPass').value.trim();
-    if (!email || pass.length < 6) { msgEl.style.color = "#ff5252"; msgEl.innerText = "Sahi Email aur 6+ akshar ka Password daalein!"; return; }
-    msgEl.style.color = "#00e676"; msgEl.innerText = "Account ban raha hai...";
+    if (!email || pass.length < 6) {
+      msgEl.style.color = "#ff5252";
+      msgEl.innerText = "Sahi Email aur 6+ akshar ka Password daalein!";
+      return;
+    }
+    msgEl.style.color = "#00e676";
+    msgEl.innerText = "Account ban raha hai...";
     try {
       await createUserWithEmailAndPassword(auth, email, pass);
     } catch (e) {
-      msgEl.style.color = "#ff5252"; msgEl.innerText = "Error: " + e.message;
+      msgEl.style.color = "#ff5252";
+      msgEl.innerText = "Error: " + e.message;
     }
   };
 
   document.getElementById('btnLogin').onclick = async () => {
     const email = document.getElementById('authEmail').value.trim();
     const pass = document.getElementById('authPass').value.trim();
-    if (!email || !pass) { msgEl.style.color = "#ff5252"; msgEl.innerText = "Email aur Password dono daalein!"; return; }
-    msgEl.style.color = "#00e676"; msgEl.innerText = "Login ho raha hai...";
+    if (!email || !pass) {
+      msgEl.style.color = "#ff5252";
+      msgEl.innerText = "Email aur Password dono daalein!";
+      return;
+    }
+    msgEl.style.color = "#00e676";
+    msgEl.innerText = "Login ho raha hai...";
     try {
       await signInWithEmailAndPassword(auth, email, pass);
     } catch (e) {
-      msgEl.style.color = "#ff5252"; msgEl.innerText = "Error: " + e.message;
+      msgEl.style.color = "#ff5252";
+      msgEl.innerText = "Error: " + e.message;
     }
   };
 
-  document.getElementById('logoutBtn').onclick = () => signOut(auth);
+  const logoutBtn = document.getElementById('btnLogout');
+  if (logoutBtn) logoutBtn.onclick = () => signOut(auth);
 
   onAuthStateChanged(auth, (user) => {
     if (user) {
@@ -201,22 +83,25 @@ fbScript.textContent = `
       const email = user.email.toLowerCase();
       window.IS_ADMIN = (email === "${ADMIN_EMAIL}".toLowerCase());
       document.getElementById('userEmailTxt').innerText = email;
-      document.getElementById('profEmail').innerText = email;
+      const profEmail = document.getElementById('profEmail');
+      if (profEmail) profEmail.innerText = email;
 
       const badge = document.getElementById('roleBadge');
+      const vipBox = document.getElementById('vipStrategyBox');
+      const profRole = document.getElementById('profRole');
+
       if (window.IS_ADMIN) {
-        badge.innerText = "👑 VIP ADMIN";
+        badge.innerText = "VIP ADMIN";
         badge.classList.add('badge-vip');
-        document.getElementById('vipStrategyBox').style.display = 'block';
-        document.getElementById('profRole').innerText = "👑 Lifetime VIP Admin (Full Strategy + Course)";
+        if (vipBox) vipBox.style.display = 'block';
+        if (profRole) profRole.innerText = "Lifetime VIP Admin (Strategy + Full Course)";
       } else {
         badge.innerText = "STUDENT";
         badge.classList.remove('badge-vip');
-        const vBox = document.getElementById('vipStrategyBox');
-        if (vBox) vBox.remove();
-        document.getElementById('profRole').innerText = "Free Student Plan";
+        if (vipBox) vipBox.remove();
+        if (profRole) profRole.innerText = "Free Student Plan";
       }
-      window.renderCourseAndQuiz();
+      if (window.renderCourseAndQuiz) window.renderCourseAndQuiz();
     } else {
       document.getElementById('authScreen').style.display = 'flex';
     }
@@ -224,9 +109,149 @@ fbScript.textContent = `
 `;
 document.body.appendChild(fbScript);
 
+// 2. COURSE & QUIZ DATA
 const COURSES = new Array(
   {
     id: 1, free: true,
     title: "Chapter 1: Candlestick Psychology (Green vs Red)",
-    desc: "Har candle 4 baatein batati hai: Open, High, Low, Close. Jab neeche ki wick (shadow) lambi hoti hai (Hammer), toh iska matlab buyers ne price ko upar dhakela hai.",
-    
+    desc: "Har candle 4 baatein batati hai: Open, High, Low, Close. Jab neeche ki wick lambi hoti hai (Hammer), toh iska matlab buyers ne price ko upar dhakela hai.",
+    q: "Support par lambi neeche wali wick (Hammer) banne par agla move kya ho sakta hai?",
+    opts: new Array("UP (Buyers Strong Hain)", "DOWN (Sellers Strong Hain)", "Market Band Hoga"),
+    ans: 0
+  },
+  {
+    id: 2, free: true,
+    title: "Chapter 2: Pro Trader Mindset & 2% Risk Rule",
+    desc: "90% log loss recover karne ke liye bada amount lagate hain (Revenge Trading). Pro Trader ek trade me capital ka sirf 2% lagata hai aur 3 loss ke baad ruk jata hai.",
+    q: "₹10,000 ke account par Pro Discipline Rule ke hisab se max trade kitna hona chahiye?",
+    opts: new Array("₹2,000 (20%)", "₹200 (2%)", "₹5,000 (50%)"),
+    ans: 1
+  },
+  {
+    id: 3, free: false,
+    title: "Chapter 3: Support, Resistance & Breakout Trap",
+    desc: "Jahan se price baar-baar upar mudta hai wo Support hai, aur jahan se neeche girta hai wo Resistance. Fake breakout se bachne ke liye candle close hone dein.",
+    q: "Resistance line par price pahunchne par aksar kya hota hai?",
+    opts: new Array("Price wahan se neeche reject ho sakta hai", "Price hamesha double ho jata hai", "Kuch nahi hota"),
+    ans: 0
+  },
+  {
+    id: 4, free: false,
+    title: "Chapter 4: 3-Confirmation Confluence Strategy",
+    desc: "Kabhi ek indicator par trade na lein. Jab EMA Trend + RSI Momentum + Candle Direction teeno match karein, tabhi high-accuracy trade banta hai.",
+    q: "High-accuracy trade ke liye kitne confirmations milana best hota hai?",
+    opts: new Array("Sirf 1", "Kam se kam 3 (Trend + Momentum + Candle)", "Bina dekhe tukka"),
+    ans: 1
+  }
+);
+
+let completedChapters = JSON.parse(localStorage.getItem('pt_done') || '[]');
+let isSubscribed = localStorage.getItem('pt_sub') === 'true';
+
+window.renderCourseAndQuiz = function() {
+  const cBox = document.getElementById('courseContainer');
+  const qBox = document.getElementById('quizContainer');
+  if (!cBox || !qBox) return;
+  cBox.innerHTML = '';
+  qBox.innerHTML = '';
+  const hasFull = window.IS_ADMIN || isSubscribed;
+
+  COURSES.forEach(ch => {
+    const isDone = completedChapters.includes(ch.id);
+    const card = document.createElement('div');
+    card.className = (ch.free || hasFull) ? 'course-card' : 'locked-box';
+
+    const h3 = document.createElement('h3');
+    h3.innerText = (ch.free || hasFull) ? ch.title : ('LOCKED: ' + ch.title);
+    card.appendChild(h3);
+
+    const p = document.createElement('p');
+    p.innerText = (ch.free || hasFull) ? ch.desc : 'Advance Strategies unlock karne ke liye Pro Membership lein.';
+    card.appendChild(p);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    if (ch.free || hasFull) {
+      btn.className = isDone ? 'done-btn completed' : 'done-btn';
+      btn.innerText = isDone ? 'Completed (Practice Unlocked)' : 'Mark as Complete';
+      btn.onclick = () => {
+        if (!completedChapters.includes(ch.id)) {
+          completedChapters.push(ch.id);
+          localStorage.setItem('pt_done', JSON.stringify(completedChapters));
+          alert("Chapter Complete! Ab Practice tab me jakar test dein.");
+          window.renderCourseAndQuiz();
+        }
+      };
+    } else {
+      btn.className = 'sub-btn';
+      btn.innerText = 'Unlock Pro Course (₹499/Month)';
+      btn.onclick = () => {
+        if (confirm("Pro Membership (₹499/mo)\n\nDemo Mode: Abhi unlock karein?")) {
+          isSubscribed = true;
+          localStorage.setItem('pt_sub', 'true');
+          window.renderCourseAndQuiz();
+        }
+      };
+    }
+    card.appendChild(btn);
+    cBox.appendChild(card);
+
+    if (isDone) {
+      const qCard = document.createElement('div');
+      qCard.className = 'course-card';
+      const qTitle = document.createElement('h3');
+      qTitle.innerText = 'Revision: ' + ch.title;
+      qCard.appendChild(qTitle);
+
+      const qText = document.createElement('p');
+      qText.innerText = 'Sawal: ' + ch.q;
+      qCard.appendChild(qText);
+
+      ch.opts.forEach((optText, idx) => {
+        const oBtn = document.createElement('button');
+        oBtn.type = 'button';
+        oBtn.className = 'quiz-opt';
+        oBtn.innerText = optText;
+        oBtn.onclick = () => {
+          if (idx === ch.ans) {
+            oBtn.style.background = '#00b050';
+            alert("Bilkul Sahi Jawab!");
+          } else {
+            oBtn.style.background = '#ff3b30';
+            alert("Galat Jawab! Dobara padhein.");
+          }
+        };
+        qCard.appendChild(oBtn);
+      });
+      qBox.appendChild(qCard);
+    }
+  });
+
+  if (completedChapters.length === 0) {
+    const emptyMsg = document.createElement('div');
+    emptyMsg.className = 'course-card';
+    emptyMsg.innerText = 'Pehle Hindi Course tab me jakar Chapter 1 complete karein!';
+    qBox.appendChild(emptyMsg);
+  }
+  const progEl = document.getElementById('profProg');
+  if (progEl) progEl.innerText = completedChapters.length + ' / ' + COURSES.length + ' Chapters';
+};
+
+// 3. BOTTOM NAVIGATION
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.onclick = function() {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById(this.getAttribute('data-tab')).classList.add('active');
+  };
+});
+
+// 4. LIVE QUOTEX ENGINE
+let bal = 10000, showInd = true, tf = 5, secLeft = 5;
+let candles = new Array(), activeTrades = new Array(), pendingOrders = new Array();
+let losses = 0, lockUntil = 0, pair = 'EURUSD', dec = 5, payRate = 0.88, liveWs = null;
+
+function initCandles(base) {
+  candles = new Array();
+  
