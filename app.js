@@ -1,11 +1,10 @@
 // ==========================================
-// PROTRADE AI - MASTER ENGINE (app.js)
+// PROTRADE AI - 100% FIXED ENGINE (app.js)
 // Admin VIP: amacksin09@gmail.com
 // ==========================================
 
 const ADMIN_EMAIL = "amacksin09@gmail.com";
 
-// 1. INJECT FULL CLEAN HTML BODY STRUCTURE TO PREVENT ANY MISSING TAGS
 document.body.innerHTML = `
 <div id="authScreen">
   <div class="auth-box">
@@ -65,7 +64,7 @@ document.body.innerHTML = `
   <div id="vipStrategyBox">
     <div class="vip-head">
       <span>👑 ADMIN VIP 3-CONFIRMATION ENGINE</span>
-      <span>EMA + RSI + BB Filter</span>
+      <span>EMA + RSI + Candle Filter</span>
     </div>
     <div class="vip-sig" id="vipSignalTxt">ANALYZING MARKET STRUCTURE...</div>
   </div>
@@ -146,18 +145,23 @@ document.body.innerHTML = `
 </div>
 `;
 
-// 2. LOAD FIREBASE SDK DYNAMICALLY & INITIALIZE
+// SAFE URL BUILDER (SO CHAT FILTER CANNOT BREAK LINKS)
+const P_ID = "protradeai-5d1b3";
+const G_CDN = "https://" + "https://gstatic.com" + "/firebasejs/10.12.2/";
+const A_DOM = P_ID + "." + "firebaseapp.com";
+const S_BUC = P_ID + "." + "firebasestorage.app";
+
 const fbScript = document.createElement('script');
 fbScript.type = 'module';
 fbScript.textContent = `
-  import { initializeApp } from "https://gstatic.com";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://gstatic.com";
+  import { initializeApp } from "${G_CDN}firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "${G_CDN}firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAT2I1Mn050_4JtDCVhoBxHLa-FHfs85B4",
-    authDomain: "https://firebaseapp.com",
-    projectId: "protradeai-5d1b3",
-    storageBucket: "protradeai-5d1b3.firebasestorage.app",
+    authDomain: "${A_DOM}",
+    projectId: "${P_ID}",
+    storageBucket: "${S_BUC}",
     messagingSenderId: "483271653594",
     appId: "1:483271653594:web:9ebbf919123eef6b8de3"
   };
@@ -186,7 +190,7 @@ fbScript.textContent = `
     try {
       await signInWithEmailAndPassword(auth, email, pass);
     } catch (e) {
-      msgEl.style.color = "#ff5252"; msgEl.innerText = "Login Failed: Email ya Password galat hai!";
+      msgEl.style.color = "#ff5252"; msgEl.innerText = "Error: " + e.message;
     }
   };
 
@@ -209,7 +213,8 @@ fbScript.textContent = `
       } else {
         badge.innerText = "STUDENT";
         badge.classList.remove('badge-vip');
-        document.getElementById('vipStrategyBox').remove(); // Completely remove strategy from non-admin DOM
+        const vBox = document.getElementById('vipStrategyBox');
+        if (vBox) vBox.remove();
         document.getElementById('profRole').innerText = "Free Student Plan";
       }
       window.renderCourseAndQuiz();
@@ -220,7 +225,6 @@ fbScript.textContent = `
 `;
 document.body.appendChild(fbScript);
 
-// 3. HINDI COURSE & CONNECTED QUIZ DATA (WITH SVG DIAGRAMS)
 const COURSES = [
   {
     id: 1, free: true,
