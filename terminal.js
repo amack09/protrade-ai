@@ -20,7 +20,6 @@ addS(FB+"firebase-app-compat.js",()=>addS(FB+"firebase-auth-compat.js",()=>{
     }else authScreen.style.display='flex';
   });
 }));
-
 const PAIRS=[
   {id:"EURUSD",n:"EUR/USD (Forex)",b:1.0845,d:5,p:91},{id:"GBPUSD",n:"GBP/USD (Forex)",b:1.2632,d:5,p:89},
   {id:"USDJPY",n:"USD/JPY (Forex)",b:154.42,d:3,p:88},{id:"AUDCAD",n:"AUD/CAD (OTC)",b:0.8941,d:5,p:92},
