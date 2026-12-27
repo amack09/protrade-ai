@@ -2,7 +2,7 @@ const ADMIN_EMAIL="amacksin09@gmail.com";
 const FB="https:"+"//www.gstatic."+"com/firebasejs/10.12.2/";
 function addS(u,cb){let s=document.createElement('script');s.src=u;s.onload=cb;document.head.appendChild(s);}
 addS(FB+"firebase-app-compat.js",()=>addS(FB+"firebase-auth-compat.js",()=>{
-  firebase.initializeApp({apiKey:"AIzaSyAT2I1MnO5O_4JtDCVhoBxHLa-FHfs85B4",authDomain:"protradeai-5d1b3."+"firebaseapp.com",projectId:"protradeai-5d1b3"});
+  firebase.initializeApp({apiKey:"AIzaSyAT2I1NnD5O_4JtDCVhoBxHla-FHfs85B4",authDomain:"protradeai-5d1b3."+"firebaseapp.com",projectId:"protradeai-5d1b3"});
   const auth=firebase.auth(),msg=document.getElementById('msg');
   msg.style.color="#00e676";msg.innerText="Connected! Login ya Register karein.";
   rBtn.onclick=()=>auth.createUserWithEmailAndPassword(em.value.trim(),pw.value.trim()).catch(e=>msg.innerText=e.message);
