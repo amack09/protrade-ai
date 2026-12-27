@@ -2,271 +2,146 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ProTrade AI - Quotex Pro & Hindi Academy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ProTrade AI</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
-  body { background: #0b0e14; color: #fff; padding-bottom: 70px; overflow-x: hidden; }
-
-  /* AUTH SCREEN */
-  #authScreen {
-    position: fixed; inset: 0; background: radial-gradient(circle at top, #1b2436, #0b0e14);
-    display: flex; justify-content: center; align-items: center; z-index: 9999; padding: 20px;
-  }
-  .auth-box {
-    background: #131722; border: 1px solid #2a2e39; border-radius: 16px;
-    padding: 26px 20px; width: 100%; max-width: 370px; text-align: center;
-  }
-  .auth-box h1 { color: #00e676; font-size: 26px; margin-bottom: 4px; }
-  .auth-box p { color: #848e9c; font-size: 12px; margin-bottom: 18px; }
-  .inp {
-    width: 100%; padding: 12px; margin-bottom: 11px; border-radius: 8px;
-    border: 1px solid #2a2e39; background: #1e222d; color: #fff; font-size: 14px;
-  }
-  .btn-primary {
-    width: 100%; padding: 13px; border: none; border-radius: 8px;
-    background: linear-gradient(90deg, #00c853, #00e676); color: #000;
-    font-weight: 800; font-size: 15px; cursor: pointer; margin-bottom: 8px;
-  }
-  .btn-sec {
-    width: 100%; padding: 11px; border: 1px solid #2962ff; border-radius: 8px;
-    background: transparent; color: #2962ff; font-weight: bold; font-size: 14px; cursor: pointer;
-  }
-
-  /* HEADER */
-  .header {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #131722; padding: 8px 12px; border-bottom: 1px solid #2a2e39;
-    position: sticky; top: 0; z-index: 100;
-  }
-  .brand { font-weight: 800; font-size: 16px; color: #00e676; }
-  .badge-role { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #2962ff; color: #fff; font-weight: bold; }
-  .badge-vip { background: #ffd54f; color: #000; }
-  .clock-box {
-    background: #1e222d; padding: 4px 8px; border-radius: 6px;
-    font-family: monospace; font-size: 11px; color: #00e676; border: 1px solid #2a2e39;
-  }
-  .wallet {
-    background: #1e222d; padding: 4px 10px; border-radius: 8px;
-    border: 1px solid #2a2e39; text-align: right;
-  }
-  .wallet small { display: block; font-size: 9px; color: #00e676; font-weight: bold; }
-  .wallet span { font-size: 14px; font-weight: 800; }
-
-  /* TABS */
-  .section { display: none; }
-  .section.active { display: block; }
-
-  /* TERMINAL UI */
-  .toolbar {
-    display: flex; gap: 6px; padding: 7px 10px; background: #131722;
-    border-bottom: 1px solid #2a2e39; align-items: center;
-  }
-  select, .toggle-btn {
-    background: #1e222d; color: #fff; border: 1px solid #363c4e;
-    padding: 7px 8px; border-radius: 6px; font-size: 12px; font-weight: bold;
-  }
-  .toggle-btn { cursor: pointer; color: #00e676; border-color: #00e676; }
-  .toggle-btn.off { color: #848e9c; border-color: #363c4e; }
-
-  .tf-bar {
-    display: flex; gap: 5px; padding: 6px 10px; background: #0f131a;
-    border-bottom: 1px solid #2a2e39; overflow-x: auto;
-  }
-  .tf-btn {
-    background: #1e222d; color: #848e9c; border: none; padding: 5px 10px;
-    border-radius: 5px; font-size: 11px; font-weight: bold; cursor: pointer;
-  }
-  .tf-btn.active { background: #2962ff; color: #fff; }
-
-  .chart-box { position: relative; width: 100%; height: 370px; background: #0b0e14; border-bottom: 1px solid #2a2e39; }
-  canvas { display: block; width: 100%; height: 100%; }
-  .chart-hud { position: absolute; top: 8px; left: 8px; display: flex; gap: 5px; pointer-events: none; flex-wrap: wrap; max-width: 82%; }
-  .hud-pill { background: rgba(19, 23, 34, 0.9); border: 1px solid #2a2e39; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
-
-  /* VIP SECRET STRATEGY BOX (ONLY ADMIN) */
-  #vipStrategyBox {
-    display: none; margin: 8px 10px; background: linear-gradient(135deg, #16222a, #1a2922);
-    border: 1px solid #00e676; border-radius: 10px; padding: 10px;
-  }
-  .vip-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; color: #00e676; margin-bottom: 5px; }
-  .vip-sig { font-size: 16px; font-weight: 800; padding: 6px; background: #0b0e14; border-radius: 6px; text-align: center; }
-
-  .panel { margin: 8px 10px; background: #131722; border: 1px solid #2a2e39; border-radius: 10px; padding: 10px; }
-  .panel-title { font-size: 12px; color: #848e9c; font-weight: bold; margin-bottom: 6px; display: flex; justify-content: space-between; }
-  .inputs { display: flex; gap: 8px; margin-bottom: 8px; }
-  .inp-grp { flex: 1; background: #1e222d; padding: 7px 10px; border-radius: 8px; border: 1px solid #2a2e39; }
-  .inp-grp label { display: block; font-size: 10px; color: #848e9c; margin-bottom: 2px; }
-  .inp-grp input, .inp-grp select { width: 100%; background: transparent; border: none; color: #fff; font-size: 14px; font-weight: bold; outline: none; }
-  .btns { display: flex; gap: 10px; }
-  .t-btn { flex: 1; padding: 14px; border: none; border-radius: 10px; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-  .up { background: #00b050; }
-  .down { background: #ff3b30; }
-  .t-btn small { font-size: 10px; font-weight: normal; }
-
-  .trade-card, .hist-item { display: flex; justify-content: space-between; align-items: center; background: #1e222d; padding: 8px 10px; border-radius: 8px; margin-bottom: 5px; font-size: 12px; }
-  .pnl-pos { color: #00e676; font-weight: 800; }
-  .pnl-neg { color: #ff5252; font-weight: 800; }
-
-  /* COURSE & QUIZ UI */
-  .course-card { background: #131722; border: 1px solid #2a2e39; border-radius: 12px; padding: 14px; margin: 10px; }
-  .course-card h3 { color: #00e676; font-size: 16px; margin-bottom: 6px; }
-  .course-card p { color: #d1d4dc; font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
-  .svg-box { background: #0b0e14; border: 1px solid #2a2e39; border-radius: 8px; padding: 10px; text-align: center; margin-bottom: 10px; }
-  .done-btn { background: #2962ff; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
-  .done-btn.completed { background: #00c853; color: #000; }
-  .locked-box { background: #1e222d; border: 1px dashed #ffd54f; padding: 16px; border-radius: 10px; text-align: center; margin: 10px; }
-  .sub-btn { background: linear-gradient(90deg, #ffd54f, #ffb300); color: #000; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 800; font-size: 13px; margin-top: 8px; cursor: pointer; }
-
-  .quiz-opt { display: block; width: 100%; text-align: left; background: #1e222d; color: #fff; border: 1px solid #363c4e; padding: 10px; border-radius: 8px; margin-bottom: 6px; font-size: 13px; cursor: pointer; }
-
-  /* BOTTOM NAV */
-  .bottom-nav {
-    position: fixed; bottom: 0; left: 0; right: 0; background: #131722;
-    border-top: 1px solid #2a2e39; display: flex; justify-content: space-around; padding: 8px 0; z-index: 500;
-  }
-  .nav-item { background: none; border: none; color: #848e9c; font-size: 11px; font-weight: bold; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-  .nav-item.active { color: #00e676; }
-  .nav-item span { font-size: 18px; }
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#0b0e14;color:#fff;padding-bottom:65px}
+#authScreen{position:fixed;inset:0;background:#0b0e14;display:flex;justify-content:center;align-items:center;z-index:999;padding:20px}
+.box{background:#131722;border:1px solid #2a2e39;border-radius:14px;padding:24px;width:100%;max-width:350px;text-align:center}
+.inp{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #2a2e39;background:#1e222d;color:#fff}
+.btn{width:100%;padding:12px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:6px}
+.g{background:#00e676;color:#000}.b{background:transparent;border:1px solid #2962ff;color:#2962ff}
+.hdr{display:flex;justify-content:space-between;align-items:center;background:#131722;padding:10px;border-bottom:1px solid #2a2e39}
+.sec{display:none}.sec.act{display:block}
+.row{display:flex;gap:6px;padding:8px;background:#131722;border-bottom:1px solid #2a2e39}
+select,.tbtn{background:#1e222d;color:#fff;border:1px solid #363c4e;padding:6px;border-radius:6px;font-size:12px}
+canvas{width:100%;height:320px;background:#0b0e14;display:block}
+.pnl{margin:8px;background:#131722;border:1px solid #2a2e39;border-radius:10px;padding:10px}
+.up{background:#00b050;color:#fff;flex:1;padding:14px;border:none;border-radius:8px;font-weight:bold}
+.dn{background:#ff3b30;color:#fff;flex:1;padding:14px;border:none;border-radius:8px;font-weight:bold}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#131722;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #2a2e39}
+.nav button{background:none;border:none;color:#848e9c;font-weight:bold}.nav button.act{color:#00e676}
+.card{background:#1e222d;padding:10px;border-radius:8px;margin-top:8px;font-size:13px}
 </style>
 </head>
 <body>
+<div id="authScreen"><div class="box">
+  <h2 style="color:#00e676">ProTrade AI ⚡</h2>
+  <p style="font-size:12px;color:#848e9c">Email se Register ya Login karein</p>
+  <input id="em" class="inp" type="email" placeholder="Email ID">
+  <input id="pw" class="inp" type="password" placeholder="Password (6+ chars)">
+  <button class="btn g" id="lBtn">LOGIN</button>
+  <button class="btn b" id="rBtn">NEW REGISTER</button>
+  <p id="msg" style="font-size:12px;color:#ffd54f;margin-top:8px">Loading Firebase...</p>
+</div></div>
 
-<!-- FIREBASE EMAIL LOGIN / REGISTER SCREEN -->
-<div id="authScreen">
-  <div class="auth-box">
-    <h1>ProTrade AI ⚡</h1>
-    <p>Sirf Registered Email Users Ke Liye</p>
-    <input type="email" id="authEmail" class="inp" placeholder="Apni Email ID daalein">
-    <input type="password" id="authPass" class="inp" placeholder="Password (Kam se kam 6 akshar)">
-    <button type="button" class="btn-primary" id="btnLogin">LOGIN KAREIN</button>
-    <button type="button" class="btn-sec" id="btnRegister">NAYA ACCOUNT REGISTER KAREIN</button>
-    <div id="authMsg" style="color:#ff5252;font-size:12px;margin-top:8px;"></div>
-  </div>
+<div class="hdr">
+  <div><b style="color:#00e676">ProTrade AI</b> <span id="role" style="font-size:10px;background:#2962ff;padding:2px 5px;border-radius:4px">STUDENT</span><div id="uMail" style="font-size:10px;color:#848e9c"></div></div>
+  <div id="clk" style="font-family:monospace;color:#00e676;font-size:12px">00:00:00</div>
+  <div><small style="color:#00e676;display:block;font-size:9px">DEMO WALLET</small><b id="bal">₹10000</b></div>
 </div>
 
-<!-- HEADER -->
-<div class="header">
-  <div>
-    <div class="brand">ProTrade AI <span id="roleBadge" class="badge-role">STUDENT</span></div>
-    <div id="userEmailTxt" style="font-size:10px;color:#848e9c;">Loading...</div>
+<div id="t1" class="sec act">
+  <div class="row">
+    <select id="pair" style="flex:1"><option value="1.0845">EUR/USD (88%)</option><option value="94500">BTC/USD (90%)</option><option value="2645">GOLD (89%)</option></select>
+    <select id="tf"><option value="5">5s</option><option value="15">15s</option><option value="60">1m</option></select>
+    <button class="tbtn" id="indBtn">Ind: ON</button>
   </div>
-  <div class="clock-box" id="digitalClock">00:00:00</div>
-  <div class="wallet">
-    <small>DEMO WALLET</small>
-    <span id="balTxt">₹10000.00</span>
-  </div>
-</div>
-
-<!-- TAB 1: QUOTEX LIVE TERMINAL -->
-<div id="tabTerminal" class="section active">
-  <div class="toolbar">
-    <select id="pairSel" style="flex:1;">
-      <option value="EURUSD" data-base="1.08450" data-dec="5" data-pay="88">EUR/USD (Live) • 88%</option>
-      <option value="GBPUSD" data-base="1.26320" data-dec="5" data-pay="85">GBP/USD (Live) • 85%</option>
-      <option value="USDJPY" data-base="154.420" data-dec="3" data-pay="86">USD/JPY (Live) • 86%</option>
-      <option value="BTCUSDT" data-base="94500.00" data-dec="2" data-pay="90">BTC/USD (Real Crypto) • 90%</option>
-      <option value="ETHUSDT" data-base="3320.00" data-dec="2" data-pay="87">ETH/USD (Real Crypto) • 87%</option>
-      <option value="XAUUSD" data-base="2645.50" data-dec="2" data-pay="89">GOLD XAU/USD • 89%</option>
-    </select>
-    <button type="button" id="indToggle" class="toggle-btn">👁️ Indicators: ON</button>
-  </div>
-
-  <div class="tf-bar" id="tfBar">
-    <button type="button" class="tf-btn active" data-sec="5">5s</button>
-    <button type="button" class="tf-btn" data-sec="15">15s</button>
-    <button type="button" class="tf-btn" data-sec="30">30s</button>
-    <button type="button" class="tf-btn" data-sec="60">1m</button>
-    <button type="button" class="tf-btn" data-sec="120">2m</button>
-    <button type="button" class="tf-btn" data-sec="300">5m</button>
-    <button type="button" class="tf-btn" data-sec="900">15m</button>
-  </div>
-  <div class="chart-box">
-    <canvas id="chartCanvas"></canvas>
-    <div class="chart-hud">
-      <div class="hud-pill" id="candleTimer">Next Candle: 5s</div>
-      <div class="hud-pill" id="rsiHud">RSI: 50</div>
+  <canvas id="cv"></canvas>
+  <div id="vipBox" class="pnl" style="display:none;border-color:#00e676"><b style="color:#00e676;font-size:11px">👑 VIP ADMIN STRATEGY SIGNAL:</b><div id="sigTxt" style="font-weight:bold;margin-top:4px">ANALYZING...</div></div>
+  <div class="pnl"><div style="font-size:11px;color:#848e9c">Active Trades (Max 2% = <span id="rsk">₹200</span>)</div><div id="actList" style="font-size:12px;margin-top:4px">No active trade</div></div>
+  <div class="pnl">
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <input id="amt" class="inp" type="number" value="100" placeholder="Amount ₹">
+      <select id="dur" class="inp"><option value="10">10 Sec</option><option value="30">30 Sec</option><option value="60">1 Min</option></select>
     </div>
+    <div style="display:flex;gap:10px"><button class="up" id="upBtn">BUY / UP ▲</button><button class="dn" id="dnBtn">SELL / DOWN ▼</button></div>
   </div>
-
-  <div id="vipStrategyBox">
-    <div class="vip-head">
-      <span>VIP 3-CONFIRMATION ENGINE</span>
-      <span>EMA + RSI + Candle</span>
-    </div>
-    <div class="vip-sig" id="vipSignalTxt">ANALYZING MARKET...</div>
-  </div>
-
-  <div class="panel">
-    <div class="panel-title">
-      <span>Active & Pending Trades (Live P&L)</span>
-      <span id="riskRuleTxt" style="color:#00e676;">Max 2%: ₹200</span>
-    </div>
-    <div id="activeList">Koi active trade nahi hai.</div>
-  </div>
-
-  <div class="panel">
-    <div class="inputs">
-      <div class="inp-grp"><label>Investment (₹)</label><input type="number" id="amtInp" value="100" min="10"></div>
-      <div class="inp-grp">
-        <label>Trade Time</label>
-        <select id="durSel">
-          <option value="10">10 Seconds</option>
-          <option value="30">30 Seconds</option>
-          <option value="60" selected>1 Minute</option>
-          <option value="120">2 Minutes</option>
-          <option value="300">5 Minutes</option>
-        </select>
-      </div>
-      <div class="inp-grp"><label>Pending Price</label><input type="number" id="pendInp" step="any" placeholder="Instant"></div>
-    </div>
-    <div class="btns">
-      <button type="button" class="t-btn up" id="buyBtn">BUY / UP ▲ <small id="payUp">Payout +88%</small></button>
-      <button type="button" class="t-btn down" id="sellBtn">SELL / DOWN ▼ <small id="payDn">Payout +88%</small></button>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div class="panel-title"><span>Completed Trades Result</span></div>
-    <div id="histList">Abhi tak koi trade close nahi hui hai.</div>
-  </div>
+  <div class="pnl"><div style="font-size:11px;color:#848e9c">Trade History</div><div id="hst" style="font-size:12px;margin-top:4px">Empty</div></div>
 </div>
 
-<div id="tabCourse" class="section">
-  <div class="course-card">
-    <h3>Zero to Pro Hindi Trading Course</h3>
-    <p>Chapter padhein aur Complete dabayein—Practice tab me wahi revise hoga!</p>
-  </div>
-  <div id="courseContainer"></div>
-</div>
+<div id="t2" class="sec"><div class="pnl"><h3 style="color:#00e676">📚 Hindi Trading Course</h3><div id="cList"></div></div></div>
+<div id="t3" class="sec"><div class="pnl"><h3 style="color:#00e676">🎯 Practice Quiz</h3><div id="qList"></div></div></div>
+<div id="t4" class="sec"><div class="pnl"><h3 style="color:#00e676">👤 Profile</h3><p id="pInfo" style="margin:10px 0;font-size:13px"></p><button class="btn b" id="rstBtn">Reset ₹10,000</button><button class="btn dn" id="outBtn" style="margin-top:10px">LOGOUT</button></div></div>
 
-<div id="tabPractice" class="section">
-  <div class="course-card">
-    <h3>Smart Practice & Revision</h3>
-    <p>Aapke complete kiye gaye chapters ke chart questions:</p>
-  </div>
-  <div id="quizContainer"></div>
-</div>
+<div class="nav"><button class="act" onclick="sw('t1',this)">Terminal</button><button onclick="sw('t2',this)">Course</button><button onclick="sw('t3',this)">Practice</button><button onclick="sw('t4',this)">Profile</button></div>
 
-<div id="tabProfile" class="section">
-  <div class="course-card">
-    <h3>Trader Profile & Discipline</h3>
-    <p>Email: <b id="profEmail">-</b></p>
-    <p>Account Type: <b id="profRole">-</b></p>
-    <p>Course Progress: <b id="profProg">0 / 4 Chapters</b></p>
-    <button type="button" class="done-btn" style="width:100%;margin-bottom:10px;padding:12px;" id="btnResetDemo">Demo Balance Reset (₹10,000)</button>
-    <button type="button" class="t-btn down" style="width:100%;padding:12px;font-size:14px;" id="btnLogout">LOGOUT</button>
-  </div>
-</div>
-
-<div class="bottom-nav">
-  <button type="button" class="nav-item active" data-tab="tabTerminal"><span>📈</span>Terminal</button>
-  <button type="button" class="nav-item" data-tab="tabCourse"><span>📚</span>Course</button>
-  <button type="button" class="nav-item" data-tab="tabPractice"><span>🎯</span>Practice</button>
-  <button type="button" class="nav-item" data-tab="tabProfile"><span>👤</span>Profile</button>
-</div>
-
-<script src="app.js"></script>
+<script>
+document.write('<scr'+'ipt src="https://'+'www.gstatic.'+'com/firebasejs/10.12.2/firebase-app-compat.js"></scr'+'ipt>');
+document.write('<scr'+'ipt src="https://'+'www.gstatic.'+'com/firebasejs/10.12.2/firebase-auth-compat.js"></scr'+'ipt>');
+</script>
+<script>
+const ADMIN="amacksin09@gmail.com";
+firebase.initializeApp({
+  apiKey:"AIzaSyAT2I1Mn050_4JtDCVhoBxHLa-FHfs85B4",
+  authDomain:"protradeai-5d1b3."+"firebaseapp.com",
+  projectId:"protradeai-5d1b3"
+});const auth=firebase.auth(),msg=document.getElementById('msg');
+msg.innerText="Connected! Register ya Login karein.";
+document.getElementById('rBtn').onclick=()=>auth.createUserWithEmailAndPassword(em.value.trim(),pw.value.trim()).catch(e=>msg.innerText=e.message);
+document.getElementById('lBtn').onclick=()=>auth.signInWithEmailAndPassword(em.value.trim(),pw.value.trim()).catch(e=>msg.innerText=e.message);
+document.getElementById('outBtn').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{
+  if(u){
+    authScreen.style.display='none';uMail.innerText=u.email;
+    window.ADM=(u.email.toLowerCase()===ADMIN);
+    role.innerText=window.ADM?'VIP ADMIN':'STUDENT';
+    if(window.ADM)vipBox.style.display='block';
+    pInfo.innerText="Email: "+u.email+" | Plan: "+(window.ADM?"VIP Admin":"Student");
+    renderC();
+  }else authScreen.style.display='flex';
+});
+function sw(id,b){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('act'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('act'));document.getElementById(id).classList.add('act');b.classList.add('act');}
+const CHS=[{id:1,f:1,t:"Ch 1: Candlesticks",d:"Hammer support par buy signal deta hai.",q:"Hammer kahan banta hai?",o:["Support par","Resistance par"],a:0},{id:2,f:1,t:"Ch 2: 2% Risk Rule",d:"Ek trade me max 2% lagayein, 3 loss par ruk jayein.",q:"₹10,000 ka 2% kitna hai?",o:["₹200","₹2000"],a:0},{id:3,f:0,t:"Ch 3: VIP 3-Confirmation",d:"EMA + RSI + Candle teeno match hone par trade lein.",q:"Kitne confirmation chahiye?",o:["1","3"],a:1}];
+let done=JSON.parse(localStorage.getItem('d')||'[]'),sub=localStorage.getItem('s')==='1';
+function renderC(){
+  cList.innerHTML='';qList.innerHTML='';
+  CHS.forEach(c=>{
+    let ok=c.f||window.ADM||sub,isD=done.includes(c.id);
+    cList.innerHTML+=ok?`<div class="card"><b>${c.t}</b><p style="margin:5px 0;color:#ccc">${c.d}</p><button class="btn g" onclick="mk(${c.id})">${isD?'Completed':'Mark Complete'}</button></div>`:`<div class="card"><b>🔒 ${c.t}</b><button class="btn b" onclick="if(confirm('Unlock ₹499/mo?')){sub=true;localStorage.setItem('s','1');renderC()}">Unlock Pro</button></div>`;
+    if(isD)qList.innerHTML+=`<div class="card"><b>Quiz: ${c.t}</b><p>${c.q}</p>${c.o.map((x,i)=>`<button class="btn b" onclick="alert(${i===c.a}?'Sahi!':'Galat!')">${x}</button>`).join('')}</div>`;
+  });
+}
+function mk(id){if(!done.includes(id)){done.push(id);localStorage.setItem('d',JSON.stringify(done));renderC();}}
+let bal=10000,ind=1,tf=5,sec=5,cnds=[],trds=[],loss=0,lock=0;
+function init(b){cnds=[];for(let i=0;i<35;i++){let c=b+(Math.random()-0.49)*b*0.001;cnds.push({o:b,h:Math.max(b,c)*1.0002,l:Math.min(b,c)*0.9998,c:c});b=c;}}
+init(1.0845);
+pair.onchange=()=>init(parseFloat(pair.value));
+document.getElementById('tf').onchange=function(){tf=parseInt(this.value);sec=tf;};
+indBtn.onclick=()=>{ind=!ind;indBtn.innerText='Ind: '+(ind?'ON':'OFF');};
+rstBtn.onclick=()=>{bal=10000;loss=0;lock=0;document.getElementById('bal').innerText='₹10000';};
+function go(dir){
+  if(Date.now()<lock)return alert('3 Loss Lock! 2 min wait.');
+  let a=parseFloat(amt.value),d=parseInt(dur.value);
+  if(a>bal||a<=0)return alert('Invalid amount');
+  if(a>bal*0.02&&!confirm('Max 2% safe hai. Continue?'))return;
+  bal-=a;document.getElementById('bal').innerText='₹'+bal.toFixed(0);
+  trds.push({dir,a,en:cnds.at(-1).c,left:d});
+}
+upBtn.onclick=()=>go('UP');dnBtn.onclick=()=>go('DOWN');
+setInterval(()=>{
+  clk.innerText=new Date().toLocaleTimeString('en-IN',{hour12:false});
+  let l=cnds.at(-1);l.c+=(Math.random()-0.495)*l.c*0.0004;
+  if(l.c>l.h)l.h=l.c;if(l.c<l.l)l.l=l.c;
+  if(--sec<=0){cnds.push({o:l.c,h:l.c,l:l.c,c:l.c});if(cnds.length>40)cnds.shift();sec=tf;}
+  if(window.ADM)sigTxt.innerHTML=l.c>l.o?'<span style="color:#00e676">🔥 STRONG BUY (UP ▲)</span>':'<span style="color:#ff5252">🔥 STRONG SELL (DOWN ▼)</span>';
+  actList.innerHTML='';
+  for(let i=trds.length-1;i>=0;i--){
+    let t=trds[i];t.left--;let w=(t.dir==='UP'&&l.c>t.en)||(t.dir==='DOWN'&&l.c<t.en);
+    if(t.left<=0){
+      trds.splice(i,1);
+      if(w){bal+=t.a*1.88;loss=0;hst.innerHTML=`<div style="color:#00e676">WIN ${t.dir} +₹${(t.a*0.88).toFixed(0)}</div>`+hst.innerHTML;}
+           else{loss++;hst.innerHTML=`<div style="color:#ff5252">LOSS ${t.dir} -₹${t.a}</div>`+hst.innerHTML;if(loss>=3){lock=Date.now()+120000;loss=0;alert('3 Loss Cooldown!');}}
+      document.getElementById('bal').innerText='₹'+bal.toFixed(0);rsk.innerText='₹'+Math.floor(bal*0.02);
+    }else actList.innerHTML+=`<div style="color:${w?'#00e676':'#ff5252'}">${t.dir} ₹${t.a} | ${w?'+₹'+(t.a*0.88).toFixed(0):'-₹'+t.a} (${t.left}s)</div>`;
+  }
+  if(!actList.innerHTML)actList.innerText='No active trade';
+  cv.width=cv.parentElement.clientWidth;cv.height=320;
+  let cx=cv.getContext('2d'),W=cv.width,H=320,mn=Math.min(...cnds.map(x=>x.l)),mx=Math.max(...cnds.map(x=>x.h)),sx=(W-50)/cnds.length,toY=p=>H-((p-mn)/(mx-mn||1))*H;
+  cnds.forEach((c,i)=>{let x=i*sx+sx/2;cx.strokeStyle=cx.fillStyle=c.c>=c.o?'#00e676':'#ff5252';cx.beginPath();cx.moveTo(x,toY(c.h));cx.lineTo(x,toY(c.l));cx.stroke();cx.fillRect(x-3,toY(Math.max(c.o,c.c)),6,Math.max(2,Math.abs(toY(c.o)-toY(c.c))));});
+  trds.forEach(t=>{cx.strokeStyle=t.dir==='UP'?'#00e676':'#ff5252';cx.beginPath();cx.moveTo(0,toY(t.en));cx.lineTo(W,toY(t.en));cx.stroke();});
+},1000);
+</script>
 </body>
 </html>
-
