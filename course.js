@@ -1,159 +1,99 @@
-// =======================================================
-// FILE 2: ZERO-TO-PRO HINDI COURSE & PRACTICE LAB (course.js)
-// =======================================================
+// =========================================================================
+// FILE 2: ZERO-TO-PRO TRADING BOOK & CONNECTED PRACTICE LAB (course.js)
+// =========================================================================
 
-// Auto-fix bottom nav buttons & load Firebase SDK cleanly
-const navEl = document.querySelector('.nav');
-if (navEl) {
-  navEl.innerHTML = '';
-  const tabs = new Array(
+// Ensure all 4 sections & bottom nav exist cleanly
+function ensureFullLayout() {
+  const b = document.body;
+  if (!document.getElementById('t3')) {
+    const d3 = document.createElement('div');
+    d3.id = 't3'; d3.className = 'sec';
+    d3.innerHTML = '<div class="mod-card" style="border-color:#2962ff"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="color:#00e676;font-size:16px">🎯 Smart Practice & Flashcards</h3><span id="accBadge" class="badge" style="font-size:11px">Accuracy: 0%</span></div><p style="font-size:12px;color:#b2b5be;margin-top:4px">Course me jo chapters aap Complete karenge, unke Flashcards aur Chart Scenarios yahan automatically jud jayenge.</p></div><div id="qList"></div>';
+    b.appendChild(d3);
+  }
+  if (!document.getElementById('t4')) {
+    const d4 = document.createElement('div');
+    d4.id = 't4'; d4.className = 'sec';
+    d4.innerHTML = '<div class="mod-card"><h3 style="color:#00e676;margin-bottom:8px">👤 Trader Profile & Membership</h3><p id="pInfo" style="font-size:13px;line-height:1.6;margin-bottom:12px"></p><button class="btn btn-gold" id="subManageBtn" style="margin-bottom:8px">⭐ Unlock Full Pro Book (₹499/mo)</button><button class="btn btn-b" id="rstBtn" style="margin-bottom:8px">🔄 Reset Demo Wallet (₹10,000)</button><button class="btn dn" id="outBtn" style="width:100%">🚪 LOGOUT</button></div>';
+    b.appendChild(d4);
+  }
+  let nav = document.querySelector('.nav');
+  if (!nav) { nav = document.createElement('div'); nav.className = 'nav'; b.appendChild(nav); }
+  nav.innerHTML = '';
+  const items = new Array(
     { id: 't1', ic: '📈', lb: 'Terminal', act: true },
-    { id: 't2', ic: '📚', lb: '0-Pro Course', act: false },
+    { id: 't2', ic: '📖', lb: 'Pro Book', act: false },
     { id: 't3', ic: '🎯', lb: 'Practice', act: false },
     { id: 't4', ic: '👤', lb: 'Profile', act: false }
   );
-  tabs.forEach(t => {
-    const b = document.createElement('button');
-    if (t.act) b.className = 'act';
-    b.onclick = () => window.sw(t.id, b);
-    const sp = document.createElement('span');
-    sp.innerText = t.ic;
-    b.appendChild(sp);
-    b.appendChild(document.createTextNode(t.lb));
-    navEl.appendChild(b);
+  items.forEach(it => {
+    const btn = document.createElement('button');
+    if (it.act) btn.className = 'act';
+    btn.onclick = () => window.sw(it.id, btn);
+    const sp = document.createElement('span'); sp.innerText = it.ic;
+    btn.appendChild(sp); btn.appendChild(document.createTextNode(it.lb));
+    nav.appendChild(btn);
   });
 }
+ensureFullLayout();
 
 window.sw = function(id, btn) {
   document.querySelectorAll('.sec').forEach(s => s.classList.remove('act'));
-  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('act'));
+  document.querySelectorAll('.nav button').forEach(x => x.classList.remove('act'));
   const el = document.getElementById(id);
   if (el) el.classList.add('act');
   if (btn) btn.classList.add('act');
 };
 
-// 6 DEEP ZERO-TO-PRO MODULES (WITH VISUAL SVG DIAGRAMS)
-window.PRO_MODULES = new Array(
+// 8-CHAPTER COMPLETE TRADING BOOK (ZERO TO ADVANCE + MINDSET + EXAMPLES)
+window.BOOK_CHAPTERS = new Array(
   {
-    id: 1, free: true, level: "LEVEL 1 • FOUNDATION",
-    title: "Module 1: Market Structure & Candlestick Psychology",
-    desc: "Har candle buyers aur sellers ki jung dikhati hai. Agar neeche ki wick (shadow) body se 2 guna lambi ho (Bullish Hammer) aur Support par bane, toh sellers haar chuke hain aur buyers price ko upar le jayenge. Ulta agar Resistance par lambi upar wali wick (Shooting Star) bane, toh price neeche girega.",
-    svg: '<svg width="240" height="95" viewBox="0 0 240 95"><line x1="65" y1="10" x2="65" y2="85" stroke="#00e676" stroke-width="2"/><rect x="53" y="18" width="24" height="26" fill="#00e676"/><text x="25" y="93" fill="#00e676" font-size="10">Hammer (Strong Buy)</text><line x1="175" y1="10" x2="175" y2="85" stroke="#ff5252" stroke-width="2"/><rect x="163" y="50" width="24" height="26" fill="#ff5252"/><text x="130" y="93" fill="#ff5252" font-size="10">Shooting Star (Sell)</text></svg>',
-    q: "Resistance zone par lambi upar wali wick (Shooting Star) banne ka kya matlab hai?",
-    opts: new Array("Sellers ne upar se price ko reject kiya hai (DOWN)", "Buyers bahut strong hain (UP)", "Sideways market rahega"),
+    id: 1, free: true, tag: "CHAPTER 1 • ZERO FOUNDATION",
+    title: "Market Kaise Chalta Hai? (Buyers vs Sellers Psychology)",
+    theory: "Chahe Binary ho, Forex, Crypto ya Futures & Options—har market sirf Supply aur Demand par chalta hai. Har green candle ka matlab hai ki us samay Buyers ne Sellers ko hara diya, aur red candle ka matlab Sellers haavi rahe. Ek candle ke 4 hisse hote hain: Open, High, Low, Close. Wick (patli dandi) batati hai ki price wahan gaya tha par tik nahi paya (Rejection).",
+    svg: '<svg width="250" height="95" viewBox="0 0 250 95"><line x1="65" y1="8" x2="65" y2="85" stroke="#00e676" stroke-width="2"/><rect x="52" y="22" width="26" height="42" fill="#00e676"/><text x="28" y="93" fill="#00e676" font-size="10">Bullish (Buyers Win)</text><line x1="180" y1="8" x2="180" y2="85" stroke="#ff5252" stroke-width="2"/><rect x="167" y="25" width="26" height="42" fill="#ff5252"/><text x="142" y="93" fill="#ff5252" font-size="10">Bearish (Sellers Win)</text></svg>',
+    example: "Maan lijiye Gold $2640 par khula, neeche $2635 tak gira, par closing $2644 par di. Iska matlab neeche $2635 par bade buyers baithe hain jinhone price ko upar dhakela.",
+    normalVsPro: "❌ Normal Trader: Badi green candle chalti dekh kar beech me hi jaldbazi me BUY daba deta hai aur candle close hone par wick rejection me fas jata hai.\n✅ Pro Trader: Hamesha candle close hone ka wait karta hai aur wick rejection dekh kar agle move ki taiyari karta hai.",
+    flashFront: "Candle ki lambi Wick (Shadow) kya darshati hai?",
+    flashBack: "Price Rejection! Yani us level par opposite party (Buyers ya Sellers) bahut majboot hain.",
+    q: "Agar ek red candle me neeche ki taraf bahut lambi wick bane, toh uska kya matlab hai?",
+    opts: new Array("Neeche buyers ne price ko reject karke upar dhakela hai", "Market band hone wala hai", "Sellers aur zyada badh gaye hain"),
     ans: 0
   },
   {
-    id: 2, free: true, level: "LEVEL 2 • PRO MINDSET",
-    title: "Module 2: Institutional Trader Mindset vs Retail Trap",
-    desc: "95% retail traders isliye fail hote hain kyunki wo har candle par trade lete hain (Overtrading) aur loss hone par double paisa lagate hain (Revenge Trading). Ek Professional Trader sniper ki tarah sirf A+ setup ka wait karta hai, loss ko business ka hissa maanta hai, aur roz sirf 3-5 quality trades leta hai.",
-    svg: '<svg width="240" height="80" viewBox="0 0 240 80"><rect x="10" y="12" width="100" height="55" rx="8" fill="#1e222d" stroke="#00e676"/><text x="22" y="36" fill="#00e676" font-size="11" font-weight="bold">Sniper Entry</text><text x="22" y="52" fill="#848e9c" font-size="9">Wait for Setup</text><rect x="130" y="12" width="100" height="55" rx="8" fill="#1e222d" stroke="#ff5252"/><text x="142" y="36" fill="#ff5252" font-size="11" font-weight="bold">No Revenge</text><text x="142" y="52" fill="#848e9c" font-size="9">3 Loss = Stop</text></svg>',
-    q: "Professional Trader aur aam trader ki soch me sabse bada farq kya hota hai?",
-    opts: new Array("Pro trader har minute trade leta hai", "Pro trader patience rakhta hai aur loss ke baad revenge trade nahi karta", "Pro trader kabhi stop-loss nahi rakhta"),
+    id: 2, free: true, tag: "CHAPTER 2 • PRO TRADER MINDSET",
+    title: "Aam Trader vs Institutional Pro Mindset (90% Loss Ka Raaz)",
+    theory: "Trading 20% strategy aur 80% psychology hai. Duniya ke 90% traders strategy kharab hone se nahi, balki emotions (Lalach aur Dar) se haarte hain. Market me koi bhi setup 100% nahi hota—isliye Pro Trader har trade ko sirf ek 'Probability' maanta hai.",
+    svg: '<svg width="250" height="80" viewBox="0 0 250 80"><rect x="8" y="10" width="110" height="60" rx="8" fill="#1e222d" stroke="#ff5252"/><text x="18" y="34" fill="#ff5252" font-size="11" font-weight="bold">Normal: Gambling</text><text x="18" y="52" fill="#848e9c" font-size="9">No Plan • Revenge</text><rect x="132" y="10" width="110" height="60" rx="8" fill="#1e222d" stroke="#00e676"/><text x="142" y="34" fill="#00e676" font-size="11" font-weight="bold">Pro: Business</text><text x="142" y="52" fill="#848e9c" font-size="9">2% Risk • Patience</text></svg>',
+    example: "Agar aapke ₹10,000 me se ₹200 ka loss ho jaye, toh aapka dimag bolega 'abhi ₹500 lagakar recover kar lo'. Yahi sabse bada jaal hai.",
+    normalVsPro: "❌ Normal Trader: 2 loss hote hi gusse me bada amount lagata hai (Martingale/Revenge) aur 10 minute me pura account zero kar leta hai.\n✅ Pro Trader: Har trade me sirf 2% (₹200) lagata hai, aur lagatar 3 loss hote hi 15 minute ke liye terminal band karke rest karta hai.",
+    flashFront: "Revenge Trading kya hoti hai?",
+    flashBack: "Loss hone ke turant baad gusse me bina setup dekhe bada paisa lagana—jo account wash kar deta hai.",
+    q: "Lagatar 3 trade loss hone par ek Professional Trader kya karta hai?",
+    opts: new Array("4th trade me pura balance laga deta hai", "Trading rok kar 15-30 minute break leta hai", "Pair badal kar bina dekhe trade karta hai"),
     ans: 1
   },
   {
-    id: 3, free: false, level: "LEVEL 3 • PRICE ACTION",
-    title: "Module 3: Support, Resistance & Fake Breakout Trap",
-    desc: "Jahan se price 2 ya 3 baar upar palta ho wo Strong Support hai. Operators aksar level tod kar retail traders ko fasate hain (Fake Breakout) aur turant wapas andar aa jate hain. Hamesha breakout ke baad 'Retest' candle ka intezar karein.",
-    svg: '<svg width="240" height="85" viewBox="0 0 240 85"><line x1="10" y1="22" x2="230" y2="22" stroke="#ff5252" stroke-dasharray="4"/><line x1="10" y1="68" x2="230" y2="68" stroke="#00e676" stroke-dasharray="4"/><polyline points="20,64 65,24 110,66 155,23 195,58" fill="none" stroke="#2962ff" stroke-width="2.5"/></svg>',
-    q: "Fake breakout trap se bachne ka sabse surakshit tarika kya hai?",
-    opts: new Array("Level touch hote hi turant trade le lena", "Candle close aur Retest confirmation ka intezar karna", "Bada amount lagana"),
-    ans: 1
-  },
-  {
-    id: 4, free: false, level: "LEVEL 4 • CHART PATTERNS",
-    title: "Module 4: High-Accuracy Reversal Patterns (Double Top/Bottom)",
-    desc: "Uptrend ke baad agar price ek hi Resistance se 2 baar takra kar 'M' shape (Double Top) banaye aur neckline tode, toh strong downtrend shuru hota hai. Downtrend me 'W' shape (Double Bottom) banne par strong uptrend aata hai.",
-    svg: '<svg width="240" height="85" viewBox="0 0 240 85"><polyline points="15,70 45,20 75,50 105,20 135,75" fill="none" stroke="#ff5252" stroke-width="2.5"/><text x="55" y="14" fill="#ff5252" font-size="10">M (Double Top)</text><polyline points="150,20 175,70 195,40 215,70 235,18" fill="none" stroke="#00e676" stroke-width="2.5"/><text x="165" y="82" fill="#00e676" font-size="10">W (Double Bottom)</text></svg>',
-    q: "Downtrend ke baad 'W' shape (Double Bottom) banne par market kis disha me ja sakta hai?",
-    opts: new Array("UP (Bullish Reversal)", "DOWN (Bearish)", "Kahin nahi"),
+    id: 3, free: false, tag: "CHAPTER 3 • HIGH-PROBABILITY CANDLES",
+    title: "3 Jackpot Candlestick Patterns (Hammer, Engulfing, Doji)",
+    theory: "1) Bullish Hammer: Downtrend ke bottom par chhoti body aur 2x lambi neeche wick—strong UP reversal. 2) Bullish/Bearish Engulfing: Jab nayi candle pichhli candle ki poori body ko nigal le—trend change ka sabse pakka saboot. 3) Doji: Open aur Close barabar—market me confusion, breakout ka wait karein.",
+    svg: '<svg width="250" height="90" viewBox="0 0 250 90"><line x1="45" y1="15" x2="45" y2="75" stroke="#00e676" stroke-width="2"/><rect x="36" y="18" width="18" height="18" fill="#00e676"/><text x="24" y="87" fill="#ccc" font-size="9">Hammer</text><rect x="105" y="35" width="14" height="22" fill="#ff5252"/><rect x="123" y="20" width="16" height="45" fill="#00e676"/><text x="102" y="87" fill="#ccc" font-size="9">Engulfing</text><line x1="195" y1="15" x2="195" y2="75" stroke="#ffd54f" stroke-width="2"/><line x1="183" y1="45" x2="207" y2="45" stroke="#ffd54f" stroke-width="3"/><text x="184" y="87" fill="#ccc" font-size="9">Doji</text></svg>',
+    example: "EUR/USD girte hue 1.08200 par aaya aur wahan ek Green Engulfing candle bani jisne pichhli red candle ko dhak liya—ab agle 1-3 candles upar jane ke chances 80%+ hain.",
+    normalVsPro: "❌ Normal Trader: Chart ke beech me kahin bhi Hammer dekh kar trade le leta hai.\n✅ Pro Trader: Hammer ya Engulfing sirf tabhi trade karta hai jab wo Support ya Resistance line par bane!",
+    flashFront: "Engulfing Pattern kab sabse zyada kaam karta hai?",
+    flashBack: "Jab wo kisi strong Support ya Resistance level par ban kar pichhli candle ko poora cover kare.",
+    q: "Downtrend ke bottom par Support line par Green Engulfing candle banne par kya karna chahiye?",
+    opts: new Array("CALL / UP trade plan karna chahiye", "PUT / DOWN trade lena chahiye", "Kuch nahi karna chahiye"),
     ans: 0
   },
   {
-    id: 5, free: false, level: "LEVEL 5 • CONFLUENCE",
-    title: "Module 5: Multi-Indicator Confluence (EMA + RSI + Bollinger)",
-    desc: "Koi bhi akela indicator 100% sahi nahi hota. Jab EMA 9 > EMA 21 (Uptrend) ho, RSI 50 se upar momentum dikhaye, aur price Lower Bollinger Band se bounce kare—tab winning probability sabse zyada hoti hai.",
-    svg: '<svg width="240" height="80" viewBox="0 0 240 80"><circle cx="50" cy="40" r="24" fill="#1e222d" stroke="#00e5ff"/><text x="36" y="44" fill="#fff" font-size="10">EMA</text><circle cx="120" cy="40" r="24" fill="#1e222d" stroke="#ffd54f"/><text x="109" y="44" fill="#fff" font-size="10">RSI</text><circle cx="190" cy="40" r="24" fill="#1e222d" stroke="#00e676"/><text x="182" y="44" fill="#fff" font-size="10">BB</text></svg>',
-    q: "Confluence trading ka kya matlab hota hai?",
-    opts: new Array("Sirf ek indicator par bharosa karna", "2-3 alag technical confirmations ka ek hi signal dena", "News dekh kar tukka lagana"),
-    ans: 1
-  },
-  {
-    id: 6, free: false, level: "LEVEL 6 • CAPITAL PROTECTION",
-    title: "Module 6: Compounding & 2% Money Management Rule",
-    desc: "Agar aap ₹10,000 se shuru karte hain aur har trade me sirf 2% (₹200) risk lete hain, toh lagatar 10 loss ke baad bhi aapka 80% capital bacha rahega. Discipline hi aapko profitable banata hai.",
-    svg: '<svg width="240" height="75" viewBox="0 0 240 75"><rect x="15" y="15" width="210" height="45" rx="8" fill="#1e222d" stroke="#ffd54f"/><text x="35" y="42" fill="#ffd54f" font-size="12" font-weight="bold">Capital × 2% = Max Safe Trade</text></svg>',
-    q: "2% Risk Rule ka sabse bada fayda kya hai?",
-    opts: new Array("Ek hi din me paisa double hota hai", "Bure din (losing streak) me bhi aapka account zero nahi hota", "Broker commission nahi leta"),
-    ans: 1
-  }
-);
-
-let doneMods = JSON.parse(localStorage.getItem('pt_mods') || '[]');
-let isProSub = localStorage.getItem('pt_pro_sub') === 'true';
-let quizStats = JSON.parse(localStorage.getItem('pt_qstats') || '{"right":0,"total":0}');
-
-window.renderCourseAndPractice = function() {
-  const cBox = document.getElementById('cList');
-  const qBox = document.getElementById('qList');
-  if (!cBox || !qBox) return;
-  cBox.innerHTML = '';
-  qBox.innerHTML = '';
-
-  const hasAccess = window.IS_ADMIN || isProSub;
-
-  window.PRO_MODULES.forEach(m => {
-    const isDone = doneMods.includes(m.id);
-    const card = document.createElement('div');
-    card.className = 'mod-card';
-    if (!m.free && !hasAccess) card.style.borderColor = '#ffd54f';
-
-    const tag = document.createElement('span');
-    tag.className = 'mod-tag';
-    tag.innerText = m.level;
-    card.appendChild(tag);
-
-    const h3 = document.createElement('h3');
-    h3.style.fontSize = '15px';
-    h3.style.marginBottom = '6px';
-    h3.innerText = (m.free || hasAccess) ? m.title : ('🔒 ' + m.title);
-    card.appendChild(h3);
-
-    if (m.free || hasAccess) {
-      const svgDiv = document.createElement('div');
-      svgDiv.className = 'svg-wrap';
-      svgDiv.innerHTML = m.svg;
-      card.appendChild(svgDiv);
-
-      const p = document.createElement('p');
-      p.style.fontSize = '13px';
-      p.style.color = '#d1d4dc';
-      p.style.lineHeight = '1.5';
-      p.style.marginBottom = '10px';
-      p.innerText = m.desc;
-      card.appendChild(p);
-
-      const btn = document.createElement('button');
-      btn.className = isDone ? 'btn btn-g' : 'btn btn-b';
-      btn.innerText = isDone ? '✅ Completed (Linked to Practice Lab)' : 'Mark Module Complete';
-      btn.onclick = () => {
-        if (!doneMods.includes(m.id)) {
-          doneMods.push(m.id);
-          localStorage.setItem('pt_mods', JSON.stringify(doneMods));
-          window.renderCourseAndPractice();
-        }
-      };
-      card.appendChild(btn);
-    } else {
-      const lp = document.createElement('p');
-      lp.style.fontSize = '12px';
-      lp.style.color = '#848e9c';
-      lp.style.marginBottom = '10px';
-      lp.innerText = 'Is Pro module aur live chart practice ko unlock karne ke liye Pro Academy Subscription lein.';
-      card.appendChild(lp);
-
-      const subBtn = document.createElement('button');
-      subBtn.className = 'btn btn-gold';
-      subBtn.innerText = '⭐ Subscribe Pro Academy (₹499/Month)';
-      
+    id: 4, free: false, tag: "CHAPTER 4 • LEVELS & TRENDLINES",
+    title: "Support, Resistance & Trendline Trading (Kab Trade Lein?)",
+    theory: "Support wo floor hai jahan se price baar-baar uchhalta hai. Resistance wo chhat hai jahan se price girta hai. Trendline tirchi line hoti hai jo higher lows (Uptrend) ya lower highs (Downtrend) ko jodti hai. Jab price 3rd time trendline ko touch kare, wahan best entry milti hai.",
+    svg: '<svg width="250" height="85" viewBox="0 0 250 85"><line x1="10" y1="18" x2="240" y2="18" stroke="#ff5252" stroke-dasharray="4"/><line x1="10" y1="70" x2="240" y2="70" stroke="#00e676" stroke-dasharray="4"/><polyline points="15,68 60,20 105,68 150,20 195,68 230,30" fill="none" stroke="#2962ff" stroke-width="2"/></svg>',
+    example: "BTC/USD 2 baar $94,000 se upar gaya. Teesri baar jab price $94,000 par aaya aur chhoti green candle bani, wahi sniper BUY entry hai.",
+    normalVsPro: "❌ Normal Trader: Resistance tutne se pehle hi BUY kar leta hai aur fake breakout me loss khata hai.\n✅ Pro Trader: Ya toh level se rejection par reversal trade leta hai, ya breakout ke baad Retest par entry leta hai.",
+    flashFront: "Trendline par sabse surakshit entry kaunse touch par hoti hai?",
+    flashBack: "3rd Touch par—kyunki pehle 2 touches se line confirm hoti hai aur 3rd touch par bounce aata hai.",
+    q: "Agar price Support level ko tod kar neeche close ho jaye aur wapas us level ko touch karne aaye, toh us level ko ab kya kahenge?",
+    
